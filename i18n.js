@@ -65,6 +65,7 @@ const EN = {"选择牌子 Brand":"Choose brand","💸 Refund 退款表（Full lo
 };
 const RUN = /[\u4e00-\u9fff][\u4e00-\u9fff\u3000-\u303f\uff00-\uffef，、]*/g;
 const PUN = { '（': ' (', '）': ')', '：': ': ', '，': ', ', '、': ', ', '。': '. ', '「': '"', '」': '"', '？': '?', '！': '!', '；': '; ', '＋': '+' };
+const trEN = trI18n;  // raw translator, also in Chinese mode (car notes are stored in English)
 function trI18n(s) {
   if (!s || !/[\u4e00-\u9fff]/.test(s)) return s;
   const k = s.trim(); if (k in EN) return s.replace(k, EN[k]);   // whole mixed sentences, e.g. '扣 Loan 后 顾客要付'
@@ -72,7 +73,7 @@ function trI18n(s) {
   s = s.split('\n').map(l => l.replace(/^(\s*[^\u4e00-\u9fff]{0,3}?)[\u4e00-\u9fff][\u4e00-\u9fff\u3000-\u303f\uff00-\uffef，、\s/]*?\s+(?=[A-Z][a-z][^0-9]*$)/, '$1')).join('\n');
   const tr = r => r in EN ? ' ' + EN[r] + ' ' : r;
   s = s.replace(RUN, r => r in EN ? tr(r) : r.split(/([\u3000-\u303f\uff00-\uffef，、]+)/).map(tr).join(''));
-  return s.replace(/[（）：，、。「」？！；＋]/g, c => PUN[c]).replace(/ {2,}/g, ' ').replace(/\b(EV|SUV|MPV) \1\b/g, '$1').replace(/ ([,.):;!?])/g, '$1').replace(/([("]) /g, '$1').replace(/(\d) -(?=inch|way|colour)/g, '$1-').replace(/\n /g, '\n').replace(/^ (?=\S)/, '').replace(/(\S) $/, '$1');
+  return s.replace(/[（）：，、。「」？！；＋]/g, c => PUN[c]).replace(/ {2,}/g, ' ').replace(/\b([A-Z]{2,}) \1\b/g, '$1').replace(/ -seater/g, '-seater').replace(/(\d{4}) years (\d+) month end/g, 'end of $2/$1').replace(/ ([,.):;!?])/g, '$1').replace(/([("]) /g, '$1').replace(/(\d) -(?=inch|way|colour)/g, '$1-').replace(/\n /g, '\n').replace(/^ (?=\S)/, '').replace(/(\S) $/, '$1');
 }
 (function () {
   let lang = 'zh';

@@ -2200,6 +2200,8 @@ const CHERY_SEEDS = CHERY_ROWS.map(([id, k, variant, nsp, reg, rt, plate, ins, s
 console.assert(CHERY_SEEDS.length === 10 && [['chery-e5', 146978], ['chery-cross-se', 91800], ['chery-o5', 116800], ['chery-t7pro', 123800], ['chery-t8phev', 159800], ['chery-t9', 179800]]
   .every(([id, v]) => CHERY_SEEDS.find(s => s.id === id).price === v), 'Chery seeds');
 SEED_CARS.push(...CHERY_SEEDS);
+// car notes/promo are shown in English in both languages (prices.json carries the same English text)
+for (const s of SEED_CARS) { s.notes = trEN(s.notes || ''); if (s.promo) s.promo = trEN(s.promo); }
 
 const OLD_NOTE_START = {
   'emas5-prime': '纯电 EV · CATL LFP 电池 30.12 kWh\n续航 WLTP 225 km / NEDC 285 km\n马力 58 kW',
