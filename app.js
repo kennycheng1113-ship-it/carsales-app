@@ -2287,6 +2287,9 @@ async function seedCars() {
     done.push(c.id);
   }
   localStorage.setItem('seeded_ids', JSON.stringify(done));
+  // cars first added by the online price update have no photo: give them the bundled one
+  const seedPhoto = Object.fromEntries(SEED_CARS.map(x => [x.id, x.photo]));
+  for (const c of await all('cars')) if (!c.photo && seedPhoto[c.id]) { c.photo = seedPhoto[c.id]; await put('cars', c); }
   if (!localStorage.getItem('seed_update_v2')) { await updateSeededCarsV2(); localStorage.setItem('seed_update_v2', '1'); }
   if (!localStorage.getItem('seed_update_v3')) {
     // v3: recommended sum insured from the price lists (only where the user hasn't set one)
@@ -2423,7 +2426,7 @@ async function updatePricesOnline() {
     for (const r of data.cars) {
       if (!r.id) continue;
       const c = await get('cars', r.id);
-      if (!c) { const nc = Object.assign({ year: '', promo: '', updatedAt: Date.now() }, r); applyOfficial(nc, r); await put('cars', nc); n++; continue; }
+      if (!c) { const nc = Object.assign({ year: '', promo: '', updatedAt: Date.now(), photo: seedMap[r.id]?.photo || '' }, r); applyOfficial(nc, r); await put('cars', nc); n++; continue; }
       if (applyOfficial(c, r, seedMap[r.id])) { c.updatedAt = Date.now(); await put('cars', c); n++; }
       else await put('cars', c);  // keep the new official snapshot
     }
