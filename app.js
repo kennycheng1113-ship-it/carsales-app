@@ -1166,7 +1166,7 @@ const brandOf = car => ((car && car.brand) || 'e.MAS').trim() || 'e.MAS';
 const isEmas = b => /^e\.?mas$/i.test(b);  // the VSO template is the e.MAS (Jewel Sonic) one
 const protonForm = b => isEmas(b) || /^proton$/i.test(b);  // the template is a Proton form: keep its logo and Proton contacts
 const getDealer = brand => getDealers()[brand.toLowerCase()] || null;  // null = keep what the template prints
-const BRAND_LOGOS = { 'e.mas': 'logos/emas.png', proton: 'logos/proton.png', mazda: 'logos/mazda.png', byd: 'logos/byd.png', chery: 'logos/chery.png', toyota: 'logos/toyota.png', honda: 'logos/honda.png', perodua: 'logos/perodua.png' };  // bundled logos; a logo the user uploads wins
+const BRAND_LOGOS = { 'e.mas': 'logos/emas.png', proton: 'logos/proton.png', mazda: 'logos/mazda.png', byd: 'logos/byd.png', chery: 'logos/chery.png', jaecoo: 'logos/jaecoo.png', toyota: 'logos/toyota.png', honda: 'logos/honda.png', perodua: 'logos/perodua.png' };  // bundled logos; a logo the user uploads wins
 const brandTag = b => !b ? '' : BRAND_LOGOS[b.toLowerCase()] ? `<img class="btag" src="${BRAND_LOGOS[b.toLowerCase()]}" alt="${esc(b)}">` : `<span class="btag t">${esc(b)}</span>`;
 const brandLogo = (brand, d) => (d && d.logo) || BRAND_LOGOS[brand.toLowerCase()] || '';
 function setDealer(brand, d) { const all = getDealers(); all[brand.toLowerCase()] = d; localStorage.setItem(DEALER_KEY, JSON.stringify(all)); }
@@ -2200,6 +2200,42 @@ const CHERY_SEEDS = CHERY_ROWS.map(([id, k, variant, nsp, reg, rt, plate, ins, s
 console.assert(CHERY_SEEDS.length === 10 && [['chery-e5', 146978], ['chery-cross-se', 91800], ['chery-o5', 116800], ['chery-t7pro', 123800], ['chery-t8phev', 159800], ['chery-t9', 179800]]
   .every(([id, v]) => CHERY_SEEDS.find(s => s.id === id).price === v), 'Chery seeds');
 SEED_CARS.push(...CHERY_SEEDS);
+
+// ---- Jaecoo (Peninsular price lists from omodajaecoo.com.my) ----
+const JCB = 'https://www.omodajaecoo.com.my/themes/demo/assets/';
+// key: [model, brochure, Peninsular price list]
+const JAECOO_DOCS = {
+  j5: ['J5', 'pdf/J5_Brochure.pdf', 'price-list/J5_pricelist_2WD_PM.pdf'],
+  j5ev: ['J5 EV', 'pdf/J5EV_Brochure.pdf', 'price-list/J5EV-Pricelist-PM.pdf'],
+  j7: ['J7', 'brochure/J7_brochure_website.pdf', 'price-list/J7_pricelist_2WD_PM.pdf'],
+  j7awd: ['J7', 'brochure/J7_brochure_website.pdf', 'price-list/J7%20pricelist-AWD-PM.pdf'],
+  j7phev: ['J7 PHEV', 'pdf/J7_PHEV_Brochure.pdf', 'price-list/J7_PHEV_Pricelist_PM_August.pdf'],
+  j8: ['J8', 'pdf/J8_Brochure.pdf', 'price-list/J8_2WD_Price_List.pdf'],
+  j8awd: ['J8', 'pdf/J8_Brochure.pdf', 'price-list/J8_AWD_Price_List.pdf'],
+};
+// [id, docs key, photo, variant, selling price, reg, road tax, plate, sum insured, spec]; OTR = selling + reg + road tax + plate + ownership RM50
+const JAECOO_ROWS = [
+  ['j5', 'j5', 'j5', '1.5 TCI 2WD', 107600, 150, 120, 80, 107700, '1.5 TCI Petrol · 108 kW · 210 Nm'],
+  ['j5ev', 'j5ev', 'j5ev', 'FWD', 118092, 300, 180, 178, 118000, 'EV · 155 kW · 288 Nm · 461 km (NEDC)'],
+  ['j7', 'j7', 'j7', '1.6 TGDi 2WD', 138250, 300, 120, 80, 138100, '1.6 TGDi · 194 hp · 290 Nm · 7DCT'],
+  ['j7awd', 'j7awd', 'j7', '1.6 TGDi AWD', 148250, 300, 120, 80, 148000, '1.6 TGDi · 194 hp · 290 Nm · 7DCT · AWD'],
+  ['j7phev', 'j7phev', 'j7phev', 'SHS-P', 158400, 150, 120, 80, 158000, 'PHEV · 1.5 TGDi + electric motor · 255 kW · 525 Nm'],
+  ['j8', 'j8', 'j8', '2.0 TGDi 2WD', 177930.8, 300, 439.2, 80, 177000, '2.0 TGDi · 245 hp · 385 Nm'],
+  ['j8awd', 'j8awd', 'j8', '2.0 TGDi AWD', 197930.8, 300, 439.2, 80, 197000, '2.0 TGDi · 245 hp · 385 Nm · AWD'],
+];
+const JAECOO_SEEDS = JAECOO_ROWS.map(([id, k, ph, variant, nsp, reg, rt, plate, ins, spec]) => {
+  const [model, br, pl] = JAECOO_DOCS[k], otr = round2(nsp + reg + rt + plate + 50), m = n => n.toLocaleString('en-MY');
+  return {
+    id: 'jaecoo-' + id, brand: 'Jaecoo', model, variant, photo: `photos/jaecoo-${ph}.png`,
+    price: otr, insured: ins, roadTax: rt, reg, plate, insp: 0,
+    brochures: [{ name: `Jaecoo ${model} Brochure`, type: 'application/pdf', url: JCB + br }, { name: `Jaecoo ${model} ${variant} Price List (Semenanjung)`, type: 'application/pdf', url: JCB + pl }],
+    notes: `${spec}\n\nPrivate Individual (Peninsular):\nOTR (excl. insurance) RM${m(otr)}\nRoad tax RM${rt} · Registration RM${reg} · Number plate RM${plate} · Ownership RM50\nSum insured RM${m(ins)}\nCompany registration fee RM500`,
+  };
+});
+// OTR totals as printed on the price lists
+console.assert(JAECOO_SEEDS.length === 7 && [['jaecoo-j5', 108000], ['jaecoo-j5ev', 118800], ['jaecoo-j7', 138800], ['jaecoo-j7awd', 148800], ['jaecoo-j7phev', 158800], ['jaecoo-j8', 178800], ['jaecoo-j8awd', 198800]]
+  .every(([id, v]) => JAECOO_SEEDS.find(s => s.id === id).price === v), 'Jaecoo seeds');
+SEED_CARS.push(...JAECOO_SEEDS);
 // car notes/promo are shown in English in both languages (prices.json carries the same English text)
 for (const s of SEED_CARS) { s.notes = trEN(s.notes || ''); if (s.promo) s.promo = trEN(s.promo); }
 
