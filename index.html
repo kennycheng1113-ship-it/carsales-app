@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Car Sales</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Car Sales">
+<meta name="theme-color" content="#000000">
+</head>
+<body>
+<header id="top">
+  <button id="backBtn" class="hidden" aria-label="Back">‹</button>
+  <h1 id="title">车辆</h1>
+  <span id="topAction"></span>
+</header>
+<main id="main"></main>
+<nav id="tabs">
+  <button data-tab="cars"><i>🚗</i><span>车辆</span></button>
+  <button data-tab="loan"><i>🧮</i><span>贷款</span></button>
+  <button data-tab="customers"><i>👥</i><span>顾客</span></button>
+  <button data-tab="settings"><i>⚙️</i><span>设置</span></button>
+</nav>
+<div id="toast"></div>
+<script src="lib/pdf-lib.min.js"></script>
+<script src="lib/nacl-fast.min.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
