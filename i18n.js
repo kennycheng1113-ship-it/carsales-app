@@ -61,7 +61,7 @@ const EN = {"选择牌子 Brand":"Choose brand","💸 Refund 退款表（Full lo
 '比':'vs','多':'adds','按摩座椅':'massage seats','副驾':'passenger','向电动座椅':'-way power seat','记忆功能':'memory','副驾腿托':'passenger leg rest','新':'New',
 '贷款低至':'loan from','插电混动':'Plug-in hybrid','引擎':'engine','电动马达':'electric motor','前驱':'FWD','纯电续航':'EV range','总续航':'Total range','油耗':'Fuel use',
 '综合':'combined','寸轮胎':'-inch tyres','油箱':'fuel tank','详细配置看':'Full specs in','马力':'hp','最高配（':'Top spec (','月':'month','推出）':'launched)',
-'语言':'Language','这个颜色还没有真车照片':'No real photo for this colour yet','中文':'Chinese'
+'语言':'Language','这个颜色还没有真车照片':'No real photo for this colour yet','中文':'Chinese','一年':'year','没保险':'excl. insurance','注册':'Registration','注册约':'Registration approx.','公司名下注册费':'Company registration fee','车牌':'Number plate','保额按车价估计':'Sum insured estimated from car price','请以保险公司为准':'please confirm with the insurer','官网':'official website','路税约':'Road tax approx.','估计':'estimated','含':'incl.','路税加倍':'road tax doubled','含配件':'incl. accessories','配件':'Accessories','日本原装':'Made in Japan (CBU)','人座':'-seater','座':'-seater','电动':'Electric','手排':'Manual','保额估计':'Sum insured (estimated)','介绍价优惠':'Introductory discount','介绍价':'Introductory price','另加':'plus','豁免':'exempt'
 };
 const RUN = /[\u4e00-\u9fff][\u4e00-\u9fff\u3000-\u303f\uff00-\uffef，、]*/g;
 const PUN = { '（': ' (', '）': ')', '：': ': ', '，': ', ', '、': ', ', '。': '. ', '「': '"', '」': '"', '？': '?', '！': '!', '；': '; ', '＋': '+' };
@@ -72,7 +72,7 @@ function trI18n(s) {
   s = s.split('\n').map(l => l.replace(/^(\s*[^\u4e00-\u9fff]{0,3}?)[\u4e00-\u9fff][\u4e00-\u9fff\u3000-\u303f\uff00-\uffef，、\s/]*?\s+(?=[A-Z][a-z][^0-9]*$)/, '$1')).join('\n');
   const tr = r => r in EN ? ' ' + EN[r] + ' ' : r;
   s = s.replace(RUN, r => r in EN ? tr(r) : r.split(/([\u3000-\u303f\uff00-\uffef，、]+)/).map(tr).join(''));
-  return s.replace(/[（）：，、。「」？！；＋]/g, c => PUN[c]).replace(/ {2,}/g, ' ').replace(/ ([,.):;!?])/g, '$1').replace(/([("]) /g, '$1').replace(/(\d) -(?=inch|way|colour)/g, '$1-').replace(/\n /g, '\n').replace(/^ (?=\S)/, '').replace(/(\S) $/, '$1');
+  return s.replace(/[（）：，、。「」？！；＋]/g, c => PUN[c]).replace(/ {2,}/g, ' ').replace(/\b(EV|SUV|MPV) \1\b/g, '$1').replace(/ ([,.):;!?])/g, '$1').replace(/([("]) /g, '$1').replace(/(\d) -(?=inch|way|colour)/g, '$1-').replace(/\n /g, '\n').replace(/^ (?=\S)/, '').replace(/(\S) $/, '$1');
 }
 (function () {
   let lang = 'zh';

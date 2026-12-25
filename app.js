@@ -409,7 +409,7 @@ async function viewCarDetail(id) {
       ${c.price > 0 ? '<div class="muted">OTR 不含保险</div>' : '<div class="muted">按右上角「编辑」填价钱</div>'}
       ${c.price > 0 && num(c.rebate) > 0 ? `<div class="promo" style="font-size:17px;font-weight:700">🔥 特价 ${money(c.price - num(c.rebate))}（省 ${money(num(c.rebate))}）</div>` : ''}
       ${num(c.loanRate) > 0 ? `<div class="promo">🏦 优惠贷款利率 ${num(c.loanRate)}%${num(c.loanYears) > 0 ? `（${num(c.loanYears)} 年）` : ''}</div>` : ''}
-      ${num(c.roadTax) > 0 ? `<div class="muted">🧾 路税 ${money(c.roadTax)} / 年</div>` : ''}
+      ${num(c.roadTax) > 0 ? `<div class="muted">🧾 路税 ${money(c.roadTax)} / 一年</div>` : ''}
       ${c.promo ? `<div class="promo">🎁 ${esc(c.promo)}</div>` : ''}
       ${c.notes ? `<p class="notes">${esc(c.notes)}</p>` : ''}</div>
     <div class="row"><button class="btn primary" id="calc">🧮 算贷款</button><button class="btn" id="share">📤 分享价钱</button></div>
@@ -653,7 +653,7 @@ async function viewLoan() {
     </div>
     <div id="result"></div>
     <h3 class="sec">我们车款的路税（价钱表）</h3>
-    <div class="card">${cars.filter(c => num(c.roadTax) > 0).map(c => kv(esc(carName(c)), money(c.roadTax) + ' / 年')).join('') || '<p class="muted" style="margin:0">车款还没填路税</p>'}
+    <div class="card">${cars.filter(c => num(c.roadTax) > 0).map(c => kv(esc(carName(c)), money(c.roadTax) + ' / 一年')).join('') || '<p class="muted" style="margin:0">车款还没填路税</p>'}
       <div class="hint">第一年路税已经包括在 OTR 价钱里面。</div></div>`;
     const draw = () => {
       document.querySelectorAll('#taxType button').forEach(b => b.classList.toggle('on', b.dataset.v === tax.type));
