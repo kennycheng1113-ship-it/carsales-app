@@ -433,8 +433,33 @@ async function viewCarDetail(id) {
   if (p) p.onclick = e => {
     const o = e.target.closest('[data-po]'), s = e.target.closest('[data-ps]');
     if (o) brochureFile(pdfs[+o.dataset.po], true);
-    if (s) brochureFile(pdfs[+s.dataset.ps], false);
+    if (s) { const b = pdfs[+s.dataset.ps]; if (window.Android && isLicensed()) brochureCustomer(c, b).then(() => brochureFile(b, false)); else brochureFile(b, false); }
   };
+}
+// Android only: before sharing a brochure, optionally note who gets it → customer list + phone contacts
+function brochureCustomer(car, b) {
+  return new Promise(done => {
+    const o = modal(`<h3 style="margin-top:0">发给谁？</h3><div class="form">${field('bcName', '顾客名字', '')}${field('bcPhone', '电话', '', 'tel', 'placeholder="例: 012-3456789"')}</div>
+      <p class="hint">会存进顾客名单和手机通讯录。不想存就按「跳过」。</p>
+      <div class="row"><button class="btn" id="bcSkip">跳过，直接分享</button><button class="btn primary" id="bcSave">💾 存 + 分享</button></div>`);
+    o._onclose = done;  // tapping outside / skip still shares
+    o.querySelector('#bcSkip').onclick = closeModal;
+    o.querySelector('#bcSave').onclick = async () => {
+      const phone = o.querySelector('#bcPhone').value.trim(), name = o.querySelector('#bcName').value.trim() || phone;
+      if (!name) { toast('请填名字或电话'); return; }
+      const log = { date: today(), text: `发了 ${b.name || 'brochure'}` };
+      const old = phone && (await all('customers')).find(x => x.phone && waNumber(x.phone) === waNumber(phone));
+      if (old) {
+        old.logs = old.logs || []; old.logs.unshift(log); if (!old.carId) old.carId = car.id; old.updatedAt = Date.now();
+        await put('customers', old); toast('已记在 ' + old.name);
+      } else {
+        const nc = { id: uid(), name, phone, carId: car.id, source: 'Brochure', status: 'new', quotes: [], logs: [log], createdAt: Date.now(), updatedAt: Date.now() };
+        await put('customers', nc); toast('已存顾客 ' + name);
+        if (phone) saveToContacts(nc, { [car.id]: carName(car) });
+      }
+      closeModal();
+    };
+  });
 }
 
 async function viewCarForm(id) {
