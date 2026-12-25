@@ -1733,6 +1733,9 @@ async function viewSettings() {
       ${_lcs ? kv('授权给', _lcs.n) + (_lcs.exp ? kv('到期', _lcs.exp) : '') : '<p class="muted" style="margin:.2em 0 .6em">顾客管理需要激活。设备号和授权在这里输入。</p>'}
       <button class="btn block" id="actOpen">${_lcs ? '更换授权 / 看设备号' : '去激活'}</button>
     </div>
+    <h3 class="sec">🤝 同行 SA 名录</h3>
+    <div class="card"><p class="muted" style="margin:0 0 .6em">顾客要别的牌子？直接 WhatsApp 那个牌子的 SA 问货和价钱。</p>
+      <button class="btn block" id="saDir">打开同行 SA 名录</button></div>
     <h3 class="sec">我的资料（分享时显示在下面）</h3>
     <div class="card form">${field('sales', '销售员名字', s.sales, 'text', _lcs ? 'readonly' : '')}${field('dealer', '公司 / 展销厅', s.dealer, 'text', _lcs ? 'readonly' : '')}${field('phone', '电话', s.phone, 'tel', _lcs ? 'readonly' : '')}
       ${_lcs ? '<div class="hint">🔒 已授权锁定；要改名字或电话，请找卖家重发一份授权。</div>' : ''}</div>
@@ -1768,6 +1771,7 @@ async function viewSettings() {
   };
   $('#lang').onchange = () => { saveSettings(Object.assign(getSettings(), { lang: val('lang') })); location.reload(); };
   $('#actOpen').onclick = () => push(viewActivate);
+  $('#saDir').onclick = () => push(viewSaDir);
   $('#save').onclick = () => {
     const _id = license() ? {} : { sales: val('sales'), dealer: val('dealer'), phone: val('phone') };
     saveSettings({ ...getSettings(), ..._id,
@@ -2363,6 +2367,41 @@ async function updatePricesOnline() {
     localStorage.setItem('prices_version', data.version);
     if (n) { toast(`💰 价钱已更新（${data.version}）· ${n} 款`); render(); }
   } catch (e) { console.warn('price update', e); }  // offline / bad file: keep current prices
+}
+
+// ================= 同行 SA 名录 =================
+// directory.json lists only SAs who agreed to join (added by the seller from the license tool).
+const DIR_URL = PRICE_URL.replace(/prices\.json$/, 'directory.json');
+let saQuery = '', saBrand = '';
+async function viewSaDir() {
+  header('同行 SA 名录', { back: true });
+  if (!isLicensed()) { M().innerHTML = '<div class="card"><p class="muted">名录只给已激活的用户看。</p><button class="btn block primary" id="act">去激活</button></div>'; $('#act').onclick = () => push(viewActivate); return; }
+  M().innerHTML = '<div class="card muted">读取中…</div>';
+  let sa = [];
+  try { const d = await (await fetch(DIR_URL + '?t=' + Date.now(), { cache: 'no-store' })).json(); sa = Array.isArray(d.sa) ? d.sa : []; localStorage.setItem('sa_dir', JSON.stringify(sa)); }
+  catch (e) { try { sa = JSON.parse(localStorage.getItem('sa_dir') || '[]'); } catch (_) {} }  // offline: last copy
+  const me = license(), my = getSettings();
+  sa = sa.filter(x => x && x.p && waNumber(x.p) !== waNumber(me.p));
+  const brands = [...new Set(sa.map(x => x.b).filter(Boolean))].sort();
+  if (!brands.includes(saBrand)) saBrand = '';
+  M().innerHTML = `<div class="search"><input id="q" type="search" placeholder="🔍 搜名字 / 地区 / 展销厅…" value="${esc(saQuery)}"></div>
+    <div class="chips" id="brands"></div><div id="list"></div>
+    <p class="hint">要加入或退出名录，请联络卖 app 给你的人。</p>`;
+  const draw = () => {
+    const q = saQuery.toLowerCase();
+    $('#brands').innerHTML = [['', '全部'], ...brands.map(b => [b, b])].map(([k, l]) => `<button class="chip ${saBrand === k ? 'on' : ''}" data-b="${esc(k)}">${esc(l)} (${sa.filter(x => !k || x.b === k).length})</button>`).join('');
+    const list = sa.filter(x => (!saBrand || x.b === saBrand) && [x.n, x.d, x.a].join(' ').toLowerCase().includes(q));
+    $('#list').innerHTML = list.length ? list.map((x, i) => `<div class="card">
+        <b>${esc(x.n)}</b> · ${esc(x.b || '')}<div class="muted">${esc([x.d, x.a].filter(Boolean).join(' · '))}</div>
+        <div class="row"><button class="btn primary" data-wa="${i}">💬 WhatsApp</button><button class="btn" data-tel="${i}">📞 打电话</button></div></div>`).join('')
+      : `<div class="card muted">${sa.length ? '找不到。' : '名录还是空的。'}</div>`;
+    $('#brands').querySelectorAll('.chip').forEach(b => b.onclick = () => { saBrand = b.dataset.b; draw(); });
+    $('#list').querySelectorAll('[data-wa]').forEach(b => b.onclick = () => { const x = list[b.dataset.wa];
+      openUrl('https://wa.me/' + waNumber(x.p) + '?text=' + encodeURIComponent(`Hi ${x.n}，我是 ${me.n}${me.d || my.dealer ? `（${me.d || my.dealer}）` : ''}，从 Car Sales 名录看到你。我有顾客想问 ${x.b || ''} 的货和价钱：`)); });
+    $('#list').querySelectorAll('[data-tel]').forEach(b => b.onclick = () => openUrl('tel:' + String(list[b.dataset.tel].p).replace(/[^\d+]/g, '')));
+  };
+  draw();
+  $('#q').oninput = e => { saQuery = e.target.value; draw(); };
 }
 
 // v2.2.2: e.MAS split from Proton (real Proton models come later) — move old cars and the saved e.MAS dealer
