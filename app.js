@@ -455,7 +455,8 @@ function brochureCustomer(car, b) {
       } else {
         const nc = { id: uid(), name, phone, carId: car.id, source: 'Brochure', status: 'new', quotes: [], logs: [log], createdAt: Date.now(), updatedAt: Date.now() };
         await put('customers', nc); toast('已存顾客 ' + name);
-        if (phone) saveToContacts(nc, { [car.id]: carName(car) });
+        // share only after the contact step ends: the first-time permission dialog would otherwise cancel the share sheet
+        if (phone && Android.addContact) { window.onContactDone = () => { window.onContactDone = null; closeModal(); }; saveToContacts(nc, { [car.id]: carName(car) }); return; }
       }
       closeModal();
     };
