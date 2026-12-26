@@ -1098,7 +1098,7 @@ async function viewCustomerForm(id, preset = {}) {
     <label for="colour">颜色 Colour</label><select id="colour">${colourOpts(cars.find(x => x.id === c.carId), c.colour)}</select>
     ${field('carText', '其他车款 / 要求', c.carText)}
     ${field('source', '来源 Source', c.source, 'text', 'placeholder="Walk-in / Facebook / 朋友介绍…" list="srcList"')}
-    <datalist id="srcList"><option>Walk-in</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>Mudah</option><option>朋友介绍 Referral</option><option>Roadshow</option></datalist>
+    <datalist id="srcList"><option>Walk-in</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>Mudah</option><option>${getSettings().lang === 'en' ? 'Referral' : '朋友介绍 Referral'}</option><option>Roadshow</option></datalist>
     <label for="status">状态</label>
     <select id="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === (c.status || 'new') ? 'selected' : ''}>${v[0]}</option>`).join('')}</select>
     ${field('followUp', '跟进日期 Follow-up', c.followUp, 'date')}
