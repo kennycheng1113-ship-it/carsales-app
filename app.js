@@ -1860,42 +1860,42 @@ const priceBlock = (otr, otrCo, sp, spCo, ins, label = 'Special Launch Price') =
   `💰 OTR 不含保险: 私人 RM${otr} / 公司 RM${otrCo}\n🔥 ${label}: 私人 RM${sp} / 公司 RM${spCo}\n🛡 建议保额 (私人): RM${ins}`;
 
 const SEED_CARS = [
-  { id: 'emas5-prime', brand: 'e.MAS', model: 'e.MAS 5', variant: 'Prime', photo: 'photos/emas5-prime.png',
+  { id: 'emas5-prime', brand: 'e.MAS', model: 'e.MAS 5', variant: 'Prime', photo: 'photos/emas5-prime.webp',
     price: 59800, insured: 56000, roadTax: 30, rebate: 3000, loanRate: 1.93, loanYears: 5, brochures: [BR5, PL5],
     promo: 'Power Pack: 送 7kW 充电器 · 贷款 1.93% (5 年) · Carsome trade-in RM1,000',
     notes: '纯电 EV · CATL LFP 电池 30.12 kWh\n续航 WLTP 225 km / NEDC 285 km\n58 kW · 130 Nm · 0-50km/h 4.4 秒\n快充 DC 53 kW (30-80% 约 21 分钟) · AC 6.6 kW\n后驱 RWD · Halogen 头灯\n\n' +
       priceBlock('59,800', '60,000', '56,800', '57,000', '56,000') + '\n\n' + PP5 + '\n\n' + COL5 + '\n' + WARRANTY },
-  { id: 'emas5-premium', brand: 'e.MAS', model: 'e.MAS 5', variant: 'Premium', photo: 'photos/emas5-premium.png',
+  { id: 'emas5-premium', brand: 'e.MAS', model: 'e.MAS 5', variant: 'Premium', photo: 'photos/emas5-premium.webp',
     price: 72800, insured: 69000, roadTax: 60, rebate: 3000, loanRate: 1.93, loanYears: 5, brochures: [BR5, PL5],
     promo: 'Power Pack: 送 7kW 充电器 · 贷款 1.93% (5 年) · Carsome trade-in RM1,000',
     notes: '纯电 EV · CATL LFP 电池 40.16 kWh\n续航 WLTP 325 km / NEDC 385 km\n85 kW · 160 Nm · 0-50km/h 3.9 秒\n快充 DC 71 kW (30-80% 约 21 分钟) · AC 6.6 kW\n后驱 RWD · LED 头灯 · ADAS 驾驶辅助 · 360° 摄像头\n\n' +
       priceBlock('72,800', '73,000', '69,800', '70,000', '69,000') + '\n\n' + PP5 + '\n\n' + COL5 + '\n' + WARRANTY },
-  { id: 'emas7-prime', brand: 'e.MAS', model: 'e.MAS 7', variant: 'Prime', photo: 'photos/emas7-prime.png',
+  { id: 'emas7-prime', brand: 'e.MAS', model: 'e.MAS 7', variant: 'Prime', photo: 'photos/emas7-prime.webp',
     price: 103800, insured: 96000, roadTax: 180, rebate: 7000, brochures: [BR7, PL7],
     promo: 'Launch Rebate RM7,000 · Power Pack+ 送充电器、V2L、Trade-in RM5,000',
     notes: '纯电 SUV · AEGIS 刀片电池 49.52 kWh\n续航 WLTP 345 km / NEDC 410 km\n160 kW · 320 Nm · 0-100km/h 6.9 秒 · 极速 175 km/h\n快充 DC 80 kW (30-80% 约 20 分钟) · AC 11 kW (10-100% 4.9 小时)\n18 寸 225/55 R18 · 车重 1,662 kg · 15.4" 2.5K 屏幕\n\n' +
       priceBlock('103,800', '104,000', '96,800', '97,000', '96,000', 'Launch Rebate RM7,000') + '\n\n' + PP7 + '\n\n' + COL7 + '\n' + WARRANTY },
-  { id: 'emas7-premium', brand: 'e.MAS', model: 'e.MAS 7', variant: 'Premium', photo: 'photos/emas7-premium.png',
+  { id: 'emas7-premium', brand: 'e.MAS', model: 'e.MAS 7', variant: 'Premium', photo: 'photos/emas7-premium.webp',
     price: 119800, insured: 112000, roadTax: 180, rebate: 7000, brochures: [BR7, PL7],
     promo: 'Launch Rebate RM7,000 · Power Pack+ 送充电器、V2L、Trade-in RM5,000',
     notes: '纯电 SUV · AEGIS 刀片电池 60.22 kWh\n续航 WLTP 410 km / NEDC 470 km\n160 kW · 320 Nm · 0-100km/h 7.1 秒 · 极速 175 km/h\n快充 DC 100 kW (30-80% 约 20 分钟) · AC 11 kW (10-100% 6.1 小时)\n19 寸 235/50 R19 · 车重 1,765 kg\n全景天窗 · 电动尾门 · HUD 抬头显示 · 前座通风 · 16 喇叭 Flyme 音响 · 256 色氛围灯\n\n' +
       priceBlock('119,800', '120,000', '112,800', '113,000', '112,000', 'Launch Rebate RM7,000') + '\n\n' + PP7 + '\n\n' + COL7 + '\n' + WARRANTY },
-  { id: 'emas7-premiumplus', brand: 'e.MAS', model: 'e.MAS 7', variant: 'Premium Plus', photo: 'photos/emas7-premiumplus.png',
+  { id: 'emas7-premiumplus', brand: 'e.MAS', model: 'e.MAS 7', variant: 'Premium Plus', photo: 'photos/emas7-premiumplus.webp',
     price: 125800, insured: 118000, roadTax: 180, rebate: 7000, brochures: [BR7, PL7],
     promo: 'Launch Rebate RM7,000 · Power Pack+ 送充电器、V2L、Trade-in RM5,000',
     notes: '纯电 SUV · 最高配 · AEGIS 刀片电池 68.39 kWh\n续航 WLTP 450 km / NEDC 525 km\n160 kW · 320 Nm · 0-100km/h 7.6 秒 · 极速 175 km/h\n快充 DC 115 kW (30-80% 约 20 分钟) · AC 11 kW (10-100% 6.7 小时)\n19 寸 235/50 R19 · 车重 1,815 kg\n\n比 Premium 多:\n• 前座通风 + 按摩座椅\n• 副驾 4 向电动座椅 + 记忆功能 · 副驾腿托\n• 新 ADAS: Evasive Manoeuvre Assist、Front Cross-Traffic Alert、Active Lane Change Assist\n\n' +
       priceBlock('125,800', '126,000', '118,800', '119,000', '118,000', 'Launch Rebate RM7,000') + '\n\n' + PP7 + '\n\n' + COL7 + '\n' + WARRANTY },
-  { id: 'emas7phev-prime', brand: 'e.MAS', model: 'e.MAS 7 PHEV', variant: 'Prime', photo: 'photos/phev-prime.png',
+  { id: 'emas7phev-prime', brand: 'e.MAS', model: 'e.MAS 7 PHEV', variant: 'Prime', photo: 'photos/phev-prime.webp',
     price: 109800, insured: 105000, roadTax: 120, rebate: 4000, loanRate: 1.68, loanYears: 5, brochures: [BR7P, PL7P],
     promo: 'Launch Power Pack: 送 7kW 充电器 · 贷款低至 1.68% (5 年) · Carsome trade-in RM1,000',
     notes: 'PHEV 插电混动 · 1.5L 引擎 + 电动马达 (前驱 FWD)\n电池 18.4 kWh LFP · 纯电续航 105 km (NEDC)\n总续航 1,000 km · 油耗 4.3 L/100km (NEDC)\n综合 193 kW · 262 Nm · 0-100km/h 8.0 秒\n快充 DC 30 kW · AC 6.6 kW · 18 寸轮胎 · 油箱 51 L\n\n' +
       priceBlock('109,800', '110,150', '105,800', '106,150', '105,000') + '\n\n' + PP7P + '\n\n' + COL7P },
-  { id: 'emas7phev-premium', brand: 'e.MAS', model: 'e.MAS 7 PHEV', variant: 'Premium', photo: 'photos/phev-premium.png',
+  { id: 'emas7phev-premium', brand: 'e.MAS', model: 'e.MAS 7 PHEV', variant: 'Premium', photo: 'photos/phev-premium.webp',
     price: 123800, insured: 119000, roadTax: 120, rebate: 4000, loanRate: 1.68, loanYears: 5, brochures: [BR7P, PL7P],
     promo: 'Launch Power Pack: 送 7kW 充电器 · 贷款低至 1.68% (5 年) · Carsome trade-in RM1,000',
     notes: 'PHEV 插电混动 · 1.5L 引擎 + 电动马达 (前驱 FWD)\n电池 29.8 kWh LFP · 纯电续航 170 km (NEDC)\n总续航 1,065 km · 油耗 4.4 L/100km (NEDC)\n综合 193 kW · 262 Nm · 0-100km/h 8.2 秒\n快充 DC 60 kW · AC 6.6 kW · 19 寸轮胎 · 油箱 51 L\n\n' +
       priceBlock('123,800', '124,150', '119,800', '120,150', '119,000') + '\n\n' + PP7P + '\n\n' + COL7P },
-  { id: 'emas7phev-premiumplus', brand: 'e.MAS', model: 'e.MAS 7 PHEV', variant: 'Premium Plus', photo: 'photos/phev-premiumplus.png',
+  { id: 'emas7phev-premiumplus', brand: 'e.MAS', model: 'e.MAS 7 PHEV', variant: 'Premium Plus', photo: 'photos/phev-premiumplus.webp',
     price: 129800, insured: 125000, roadTax: 120, rebate: 4000, loanRate: 1.68, loanYears: 5, brochures: [BR7P, PL7P],
     promo: 'Launch Power Pack: 送 7kW 充电器 · 贷款低至 1.68% (5 年) · Carsome trade-in RM1,000',
     notes: 'PHEV 插电混动 · 最高配\n电池 29.8 kWh LFP · 纯电续航 170 km (NEDC)\n总续航 1,065 km · 油耗 4.4 L/100km (NEDC)\n综合 193 kW · 262 Nm · 0-100km/h 8.2 秒\n快充 DC 60 kW · AC 6.6 kW · 19 寸轮胎 · 油箱 51 L\n（详细配置看 brochure 规格表）\n\n' +
@@ -1953,7 +1953,7 @@ const TOYOTA_ROWS = [
   ['hiace-slwb', 'Hiace', 'SLWB 2.8D AT Window Van', 'hiace-slwb', 170352, 50, 1248, 300, 172000, 170000, '2,755 cc Diesel', 'new-hiace/june-2025/Hiace-eBrochure.pdf', 'all-new-hiace/september-2026/v2/1.0-pm-(ipte)(cpte)-hiace-slwb.pdf'],
 ];
 const TOYOTA_SEEDS = TOYOTA_ROWS.map(([id, model, variant, ph, sell, insp, rt, reg, otr, ins, spec, br, pl]) => ({
-  id: 'toyota-' + id, brand: 'Toyota', model, variant, photo: `photos/toyota-${ph}.png`,
+  id: 'toyota-' + id, brand: 'Toyota', model, variant, photo: `photos/toyota-${ph}.webp`,
   price: otr, insured: ins, roadTax: rt, reg, plate: 0, insp,
   brochures: [br && { name: `Toyota ${model} Brochure`, type: 'application/pdf', url: TB + br }, { name: `Toyota ${model} Price List (Semenanjung)`, type: 'application/pdf', url: TP + pl }].filter(Boolean),
   notes: `${spec}\n\n西马 Individual Private：\nSelling Price RM${sell.toLocaleString('en-MY', { minimumFractionDigits: 2 })}` +
@@ -1998,7 +1998,7 @@ const HONDA_ROWS = [
 const HONDA_SEEDS = HONDA_ROWS.map(([id, model, variant, ph, otr, cc, spec]) => {
   const ev = String(cc).startsWith('ev:'), rt = ev ? roadTaxEV(+cc.slice(3)) : roadTaxCC(cc), reg = !ev && cc <= 1500 ? 150 : 300;
   return {
-    id: 'honda-' + id, brand: 'Honda', model, variant, photo: `photos/honda-${ph}.png`,
+    id: 'honda-' + id, brand: 'Honda', model, variant, photo: `photos/honda-${ph}.webp`,
     price: otr, insured: Math.floor(otr / 1000) * 1000, roadTax: rt, reg, plate: 0, insp: 0,
     brochures: [{ name: `Honda ${model} Brochure`, type: 'application/pdf', url: HB + HONDA_BR[ph] }],
     notes: `${spec}\n\n西马 Individual Private：\nOTR (没保险) RM${otr.toLocaleString('en-MY')}（Honda 官网）\n路税约 RM${rt.toFixed(2)} · 注册约 RM${reg} · Ownership RM50（估计）\n保额按车价估计，请以保险公司为准`,
@@ -2041,7 +2041,7 @@ const PERODUA_ROWS = [
 const PERODUA_SEEDS = PERODUA_ROWS.map(([id, model, variant, ph, otr, cc, spec]) => {
   const rt = roadTaxCC(cc), reg = cc <= 1500 ? 150 : 300, M = ph[0].toUpperCase() + ph.slice(1);
   return {
-    id: 'perodua-' + id, brand: 'Perodua', model, variant, photo: `photos/perodua-${ph}.png`,
+    id: 'perodua-' + id, brand: 'Perodua', model, variant, photo: `photos/perodua-${ph}.webp`,
     price: otr, insured: Math.floor(otr / 1000) * 1000, roadTax: rt, reg, plate: 0, insp: 0,
     brochures: [{ name: `Perodua ${model} Brochure`, type: 'application/pdf', url: `${PB}${M}_Brochure.pdf` }],
     notes: `${spec}\n\n西马 Individual Private：\nOTR (含 Sales Tax，没保险) RM${otr.toLocaleString('en-MY')}（Perodua 官网）\n路税约 RM${rt.toFixed(2)} · 注册约 RM${reg} · Ownership RM50（估计）\n保额按车价估计，请以保险公司为准`,
@@ -2137,7 +2137,7 @@ const MAZDA_ROWS = [
 const MAZDA_SEEDS = MAZDA_ROWS.map(([id, k, variant, sell, acc, plate, insp, rt, reg, ins, spec]) => {
   const [model, br, pl] = MAZDA_DOCS[k], otr = round2(sell + acc + plate + insp + rt + reg + 50);
   return {
-    id: 'mazda-' + id, brand: 'Mazda', model, variant, photo: `photos/mazda-${k}.png`,
+    id: 'mazda-' + id, brand: 'Mazda', model, variant, photo: `photos/mazda-${k}.webp`,
     price: otr, insured: ins, roadTax: rt, reg, plate, insp,
     brochures: [{ name: `Mazda ${model} Brochure`, type: 'application/pdf', url: mzu(br) }, { name: `Mazda ${model} Price List (Semenanjung)`, type: 'application/pdf', url: mzu(pl) }],
     notes: `${spec}\n\n西马 Individual Private：\nSelling Price RM${sell.toLocaleString('en-MY')}` + (acc ? ` + 配件 RM${acc.toLocaleString('en-MY')}` : '') +
@@ -2176,7 +2176,7 @@ const BYD_ROWS = [
 const BYD_SEEDS = BYD_ROWS.map(([id, k, variant, rrp, rt]) => {
   const [model, br, pl] = BYD_DOCS[k], otr = rrp + rt + 700;
   return {
-    id: 'byd-' + id, brand: 'BYD', model, variant, photo: `photos/byd-${k}.png`,
+    id: 'byd-' + id, brand: 'BYD', model, variant, photo: `photos/byd-${k}.webp`,
     price: otr, insured: Math.floor(rrp / 1000) * 1000, roadTax: rt, reg: 300, plate: 150, insp: 200,
     brochures: [{ name: `BYD ${model} Brochure`, type: 'application/pdf', url: BYB + br }, { name: `BYD ${model} Price List (Semenanjung)`, type: 'application/pdf', url: BYB + pl }],
     notes: `电动车 EV\n\n西马 Personal：\nRRP RM${rrp.toLocaleString('en-MY')}\n路税 ${rt ? 'RM' + rt : '豁免 Exempted'} · 注册 RM300 · EV 车牌 RM150 · Inspection (B2) RM200 · Ownership RM50\nOTR (没保险) RM${otr.toLocaleString('en-MY')}\n保额按车价估计，请以保险公司为准\n公司名下注册费 RM500`,
@@ -2216,7 +2216,7 @@ const CHERY_ROWS = [
 const CHERY_SEEDS = CHERY_ROWS.map(([id, k, variant, nsp, reg, rt, plate, ins, spec]) => {
   const [model, br, pl] = CHERY_DOCS[k], otr = round2(nsp + reg + rt + plate + 50);
   return {
-    id: 'chery-' + id, brand: 'Chery', model, variant, photo: `photos/chery-${k}.png`,
+    id: 'chery-' + id, brand: 'Chery', model, variant, photo: `photos/chery-${k}.webp`,
     price: otr, insured: ins, roadTax: rt, reg, plate, insp: 0,
     brochures: [{ name: `Chery ${model} Brochure`, type: 'application/pdf', url: CHB + br }, { name: `Chery ${model} Price List (Semenanjung)`, type: 'application/pdf', url: CHB + pl }],
     notes: `${spec}\n\n西马 Private Individual：\nOTR (没保险) RM${otr.toLocaleString('en-MY')}\n路税 RM${rt} · 注册 RM${reg} · 车牌 RM${plate} · Ownership RM50\n保额 RM${ins.toLocaleString('en-MY')}\n公司名下注册费 RM500`,
@@ -2252,7 +2252,7 @@ const JAECOO_ROWS = [
 const JAECOO_SEEDS = JAECOO_ROWS.map(([id, k, ph, variant, nsp, reg, rt, plate, ins, spec]) => {
   const [model, br, pl] = JAECOO_DOCS[k], otr = round2(nsp + reg + rt + plate + 50), m = n => n.toLocaleString('en-MY');
   return {
-    id: 'jaecoo-' + id, brand: 'Jaecoo', model, variant, photo: `photos/jaecoo-${ph}.png`,
+    id: 'jaecoo-' + id, brand: 'Jaecoo', model, variant, photo: `photos/jaecoo-${ph}.webp`,
     price: otr, insured: ins, roadTax: rt, reg, plate, insp: 0,
     brochures: [{ name: `Jaecoo ${model} Brochure`, type: 'application/pdf', url: JCB + br }, { name: `Jaecoo ${model} ${variant} Price List (Semenanjung)`, type: 'application/pdf', url: JCB + pl }],
     notes: `${spec}\n\nPrivate Individual (Peninsular):\nOTR (excl. insurance) RM${m(otr)}\nRoad tax RM${rt} · Registration RM${reg} · Number plate RM${plate} · Ownership RM50\nSum insured RM${m(ins)}\nCompany registration fee RM500`,
@@ -2287,7 +2287,7 @@ const JETOUR_ROWS = [
 const JETOUR_SEEDS = JETOUR_ROWS.map(([id, k, ph, variant, nsp, reg, rt, plate, ins, spec]) => {
   const [model, br, pl] = JETOUR_DOCS[k], otr = round2(nsp + reg + rt + plate + 50), m = n => n.toLocaleString('en-MY');
   return {
-    id: 'jetour-' + id, brand: 'Jetour', model, variant, photo: ph ? `photos/jetour-${ph}.png` : '',
+    id: 'jetour-' + id, brand: 'Jetour', model, variant, photo: ph ? `photos/jetour-${ph}.webp` : '',
     price: otr, insured: ins, roadTax: rt, reg, plate, insp: 0,
     brochures: [{ name: `Jetour ${model} Brochure`, type: 'application/pdf', url: JTB + br }, { name: `Jetour ${model} ${variant} Price List (Semenanjung)`, type: 'application/pdf', url: JTB + pl }],
     notes: `${spec}\n\nPrivate Individual (Peninsular):\nOTR (excl. insurance) RM${m(otr)}\nRoad tax RM${rt} · Registration RM${reg} · Number plate RM${plate} · Ownership RM50\nSum insured RM${m(ins)}\nCompany registration fee RM500`,
@@ -2326,6 +2326,8 @@ async function seedCars() {
   // cars first added by the online price update have no photo: give them the bundled one
   const seedPhoto = Object.fromEntries(SEED_CARS.map(x => [x.id, x.photo]));
   for (const c of await all('cars')) if (!c.photo && seedPhoto[c.id]) { c.photo = seedPhoto[c.id]; await put('cars', c); }
+  // 2.13.2: bundled photos are now .webp (smaller APK); fix paths saved by older versions
+  for (const c of await all('cars')) if (/^photos\/.+\.png$/.test(c.photo || '')) { c.photo = c.photo.replace(/\.png$/, '.webp'); await put('cars', c); }
   if (!localStorage.getItem('seed_update_v2')) { await updateSeededCarsV2(); localStorage.setItem('seed_update_v2', '1'); }
   if (!localStorage.getItem('seed_update_v3')) {
     // v3: recommended sum insured from the price lists (only where the user hasn't set one)
