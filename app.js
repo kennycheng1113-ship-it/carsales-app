@@ -148,6 +148,8 @@ function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
+// open the customer's own WhatsApp chat with the text ready
+function sendWa(phone, text) { openUrl('https://wa.me/' + waNumber(phone) + '?text=' + encodeURIComponent(trI18n(text))); }
 function shareText(text) {
   text = trI18n(text);
   if (window.Android) Android.shareText(text);
@@ -191,12 +193,14 @@ function shareDataFile(name, dataUrl, mime) {
   webShareFile(name, mime, dataUrlBlob(dataUrl, mime));
 }
 // PDF brochure: either bundled in the app (b.asset) or added by the user (b.data)
-function brochureFile(b, view) {
+function brochureFile(b, view, to) {
   const name = b.name || 'brochure.pdf';
   if (b.url) {  // online brochure (e.g. Toyota): open it, or send the link with our contact line
-    if (view) openUrl(b.url); else shareText(`${name}\n${b.url}\n\n${contactLine(getSettings())}`);
+    const t = `${name}\n${b.url}\n\n${contactLine(getSettings())}`;
+    if (view) openUrl(b.url); else if (to) sendWa(to, t); else shareText(t);
     return;
   }
+  if (!view && window.Android && Android.setShareTo) Android.setShareTo(to ? waNumber(to) : '');
   if (!view) { shareStampedBrochure(b, name); return; }
   if (b.asset) {
     if (window.Android) Android.assetFile(b.asset, name, 'application/pdf', view);
@@ -433,34 +437,31 @@ async function viewCarDetail(id) {
   if (p) p.onclick = e => {
     const o = e.target.closest('[data-po]'), s = e.target.closest('[data-ps]');
     if (o) brochureFile(pdfs[+o.dataset.po], true);
-    if (s) { const b = pdfs[+s.dataset.ps]; if (window.Android && isLicensed()) brochureCustomer(c, b).then(() => brochureFile(b, false)); else brochureFile(b, false); }
+    if (s) brochureFile(pdfs[+s.dataset.ps], false);
   };
 }
-// Android only: before sharing a brochure, optionally note who gets it → customer list + phone contacts
-function brochureCustomer(car, b) {
-  return new Promise(done => {
-    const o = modal(`<h3 style="margin-top:0">发给谁？</h3><div class="form">${field('bcName', '顾客名字', '')}${field('bcPhone', '电话', '', 'tel', 'placeholder="例: 012-3456789"')}</div>
-      <p class="hint">会存进顾客名单和手机通讯录。不想存就按「跳过」。</p>
-      <div class="row"><button class="btn" id="bcSkip">跳过，直接分享</button><button class="btn primary" id="bcSave">💾 存 + 分享</button></div>`);
-    o._onclose = done;  // tapping outside / skip still shares
-    o.querySelector('#bcSkip').onclick = closeModal;
-    o.querySelector('#bcSave').onclick = async () => {
-      const phone = o.querySelector('#bcPhone').value.trim(), name = o.querySelector('#bcName').value.trim() || phone;
-      if (!name) { toast('请填名字或电话'); return; }
-      const log = { date: today(), text: `发了 ${b.name || 'brochure'}` };
-      const old = phone && (await all('customers')).find(x => x.phone && waNumber(x.phone) === waNumber(phone));
-      if (old) {
-        old.logs = old.logs || []; old.logs.unshift(log); if (!old.carId) old.carId = car.id; old.updatedAt = Date.now();
-        await put('customers', old); toast('已记在 ' + old.name);
-      } else {
-        const nc = { id: uid(), name, phone, carId: car.id, source: 'Brochure', status: 'new', quotes: [], logs: [log], createdAt: Date.now(), updatedAt: Date.now() };
-        await put('customers', nc); toast('已存顾客 ' + name);
-        // share only after the contact step ends: the first-time permission dialog would otherwise cancel the share sheet
-        if (phone && Android.addContact) { window.onContactDone = () => { window.onContactDone = null; closeModal(); }; saveToContacts(nc, { [car.id]: carName(car) }); return; }
-      }
-      closeModal();
+// Customer page: pick a car, then send its brochure / price / loan quote straight to this customer's WhatsApp
+async function sendToCustomer(c, save) {
+  const cars = (await all('cars')).sort((a, b) => carName(a).localeCompare(carName(b)));
+  if (!cars.length) { toast('还没有车'); return; }
+  const o = modal(`<h3 style="margin-top:0">发给 ${esc(c.name)}</h3>
+    <select id="stCar">${cars.map(x => `<option value="${esc(x.id)}" ${x.id === c.carId ? 'selected' : ''}>${esc(carName(x))}</option>`).join('')}</select>
+    <div id="stBtns"></div>`);
+  const log = async t => { c.logs = c.logs || []; c.logs.unshift({ date: today(), text: t }); await save(); };
+  const draw = () => {
+    const car = cars.find(x => x.id === o.querySelector('#stCar').value), q = (c.quotes || []).find(x => x.carId === car.id);
+    const pdfs = (car.brochures || []).filter(isPdf);
+    o.querySelector('#stBtns').innerHTML = `<div class="row"><button class="btn wa" data-k="price">💰 价钱</button>
+      <button class="btn wa" data-k="loan">🧮 ${q ? '贷款报价' : '月供'}</button></div>
+      ${pdfs.map((b, i) => `<button class="btn block" data-b="${i}">📄 ${esc(b.name)}</button>`).join('') || '<p class="muted">这辆车没有 brochure</p>'}`;
+    o.querySelector('#stBtns').onclick = async e => {
+      const k = e.target.closest('[data-k]'), bb = e.target.closest('[data-b]');
+      if (k) { sendWa(c.phone, k.dataset.k === 'loan' && q ? quoteText(q) : priceText(car)); await log(`发了 ${carName(car)} ${k.dataset.k === 'loan' ? '贷款' : '价钱'}`); }
+      if (bb) { const b = pdfs[+bb.dataset.b]; brochureFile(b, false, c.phone); await log(`发了 ${b.name || 'brochure'}`); }
+      if (k || bb) closeModal();
     };
-  });
+  };
+  o.querySelector('#stCar').onchange = draw; draw();
 }
 
 async function viewCarForm(id) {
@@ -979,7 +980,7 @@ async function viewCustomer(id) {
   const cp = colourPhoto(await get('cars', c.carId || ''), c.colour);
   M().innerHTML = `
     ${cp ? `<img class="hero" src="${cp}">` : ''}
-    <div class="card"><div class="top"><h2>${esc(c.name)}</h2>${badge(c.status)}</div>
+    <div class="card"><div class="top"><h2>${esc(c.name)}</h2>${tel ? '<button class="btn small wa" id="sendTo">📤 发给他</button>' : ''}${badge(c.status)}</div>
       ${kv('📱 电话', c.phone)}${kv('🪪 IC', c.ic)}${kv('✉️ Email', c.email)}${kv('🏠 地址', c.address)}
       ${kv('🚗 有兴趣的车', custCar(c, carMap))}${kv('🎨 颜色', c.colour)}${kv('📍 来源', c.source)}${kv('⏰ 跟进日期', c.followUp)}
       ${kv('🗓 建档日期', c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB') : '')}
@@ -1032,6 +1033,7 @@ async function viewCustomer(id) {
     $('#call').onclick = () => openUrl('tel:' + tel);
     $('#wa').onclick = () => openUrl('https://wa.me/' + waNumber(c.phone));
     $('#toContacts').onclick = () => saveToContacts(c, carMap);
+    $('#sendTo').onclick = () => sendToCustomer(c, save);
   }
   $('#st').onclick = () => {
     const o = modal(`<h3>改状态</h3>${Object.entries(STATUS).map(([k, v]) => `<div class="pick" data-s="${k}">${badge(k)} ${k === c.status ? '✓' : ''}</div>`).join('')}`);
