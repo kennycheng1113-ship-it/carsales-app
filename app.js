@@ -1192,7 +1192,7 @@ const brandOf = car => ((car && car.brand) || 'e.MAS').trim() || 'e.MAS';
 const isEmas = b => /^e\.?mas$/i.test(b);  // the VSO template is the e.MAS (Jewel Sonic) one
 const protonForm = b => isEmas(b) || /^proton$/i.test(b);  // the template is a Proton form: keep its logo and Proton contacts
 const getDealer = brand => getDealers()[brand.toLowerCase()] || null;  // null = keep what the template prints
-const BRAND_LOGOS = { 'e.mas': 'logos/emas.png', proton: 'logos/proton.png', mazda: 'logos/mazda.png', byd: 'logos/byd.png', chery: 'logos/chery.png', jaecoo: 'logos/jaecoo.png', jetour: 'logos/jetour.png', toyota: 'logos/toyota.png', honda: 'logos/honda.png', perodua: 'logos/perodua.png' };  // bundled logos; a logo the user uploads wins
+const BRAND_LOGOS = { 'e.mas': 'logos/emas.png', proton: 'logos/proton.png', mazda: 'logos/mazda.png', byd: 'logos/byd.png', chery: 'logos/chery.png', jaecoo: 'logos/jaecoo.png', jetour: 'logos/jetour.png', zeekr: 'logos/zeekr.png', toyota: 'logos/toyota.png', honda: 'logos/honda.png', perodua: 'logos/perodua.png' };  // bundled logos; a logo the user uploads wins
 const brandTag = b => !b ? '' : BRAND_LOGOS[b.toLowerCase()] ? `<img class="btag" src="${BRAND_LOGOS[b.toLowerCase()]}" alt="${esc(b)}">` : `<span class="btag t">${esc(b)}</span>`;
 const brandLogo = (brand, d) => (d && d.logo) || BRAND_LOGOS[brand.toLowerCase()] || '';
 function setDealer(brand, d) { const all = getDealers(); all[brand.toLowerCase()] = d; localStorage.setItem(DEALER_KEY, JSON.stringify(all)); }
@@ -2297,6 +2297,41 @@ const JETOUR_SEEDS = JETOUR_ROWS.map(([id, k, ph, variant, nsp, reg, rt, plate, 
 console.assert(JETOUR_SEEDS.length === 8 && [['jetour-dashing', 110200], ['jetour-dashing-prime', 117200], ['jetour-vt9', 119200], ['jetour-vt9-prime', 124200], ['jetour-t2', 157669.2], ['jetour-t2idm', 163200]]
   .every(([id, v]) => JETOUR_SEEDS.find(s => s.id === id).price === v), 'Jetour seeds');
 SEED_CARS.push(...JETOUR_SEEDS);
+
+// ---- Zeekr (Peninsular price lists from zeekrlife.com/en-my; 7X / X lists are the last page of the PM brochure) ----
+const ZKB = 'https://www.zeekrlife.com/published/assets/';
+// key: [model, brochure, Peninsular price list]
+const ZEEKR_DOCS = {
+  x: ['X', '7e26e450408364b43ef044b0e209151d2473f7c2a32de0a9226f3fd637fae0c2/Zeekr_X_Brochure_PM.pdf', '7e26e450408364b43ef044b0e209151d2473f7c2a32de0a9226f3fd637fae0c2/Zeekr_X_Brochure_PM.pdf'],
+  '7x': ['7X', '1fe9888c6a699bb19e0a176abb7c46d08613bec288cc17989fc619f6403facee/Zeekr_7X_Brochure_PM.pdf', '1fe9888c6a699bb19e0a176abb7c46d08613bec288cc17989fc619f6403facee/Zeekr_7X_Brochure_PM.pdf'],
+  '009': ['009', 'ca6039c1219893e0aeda25e98a567c88d1ae6cb5fe6a650d2070dfd26f8da526/Zeekr_009_Brochure.pdf', '37146dd1a0aa15a61a4e33a8bbbef07863717fa8c18f46f98443989376f4762f/Zeekr_009_Pricelist.pdf'],
+  '009new': ['New 009', 'd85dfdef20d31f8017ca226b24427d616521b8de3b0c8cac78b5ee7e9bb5bec8/New_Zeekr_009_Brochure.pdf', '22059eecc9ecd9f2fb3ecbd5ff6e05e836743371d20e5d86922510dea54a3bf3/New_Zeekr_009_Pricelist-1.pdf'],
+};
+// [id, docs key, photo, variant, net selling price, road tax, spec]; every list adds reg RM300 + ownership RM50 + EV plate RM200 + inspection & handling RM250
+const ZEEKR_ROWS = [
+  ['x', 'x', 'x', 'Premium RWD', 158800, 395, 'EV · RWD · 66 kWh · 445 km (WLTP) · 0-100 5.3 s'],
+  ['x-awd', 'x', 'xawd', 'Flagship AWD', 175800, 865, 'EV · AWD · 415 km (WLTP) · 0-100 3.7 s'],
+  ['7x', '7x', '7x', 'RWD Standard', 182800, 575, 'EV · RWD · 480 km (WLTP) · 0-100 6.0 s · 800 V'],
+  ['7x-lr', '7x', '7x', 'RWD Long Range', 193800, 575, 'EV · RWD Long Range · 800 V'],
+  ['7x-awd', '7x', '7xawd', 'AWD Performance', 230800, 1740, 'EV · AWD · 0-100 3.8 s · 800 V'],
+  ['009', '009', '009', 'Executive 7-Seater FWD', 304800, 395, 'EV MPV · 7-seater · 604 km (WLTP) · 0-100 7.9 s'],
+  ['009-lux', '009new', '009new', 'Luxury 7-Seater AWD', 359800, 3515, 'EV MPV · 7-seater · AWD · 108 kWh · 540 km (WLTP) · 0-100 4.2 s'],
+  ['009-ultra', '009new', '009new', 'Ultra-Luxury 6-Seater AWD', 369800, 3515, 'EV MPV · 6-seater · AWD · 108 kWh · 540 km (WLTP) · 0-100 4.2 s'],
+];
+const ZEEKR_SEEDS = ZEEKR_ROWS.map(([id, k, ph, variant, nsp, rt, spec]) => {
+  const [model, br, pl] = ZEEKR_DOCS[k], otr = round2(nsp + 300 + rt + 50 + 200 + 250), ins = Math.floor(nsp / 1000) * 1000, m = n => n.toLocaleString('en-MY');
+  return {
+    id: 'zeekr-' + id, brand: 'Zeekr', model, variant, photo: `photos/zeekr-${ph}.webp`,
+    price: otr, insured: ins, roadTax: rt, reg: 300, plate: 200, insp: 250,
+    brochures: br === pl ? [{ name: `Zeekr ${model} Brochure + Price List (Semenanjung)`, type: 'application/pdf', url: ZKB + br }]
+      : [{ name: `Zeekr ${model} Brochure`, type: 'application/pdf', url: ZKB + br }, { name: `Zeekr ${model} Price List (Semenanjung)`, type: 'application/pdf', url: ZKB + pl }],
+    notes: `${spec}\n\nPrivate Individual (Peninsular):\nOTR (excl. insurance) RM${m(otr)}\nRoad tax RM${rt} · Registration RM300 · EV number plate RM200 · Inspection & handling RM250 · Ownership RM50\nSum insured about RM${m(ins)} (estimate, confirm with insurer)\nCompany registration fee RM500`,
+  };
+});
+// OTR totals as printed on the price lists
+console.assert(ZEEKR_SEEDS.length === 8 && [['zeekr-x', 159995], ['zeekr-x-awd', 177465], ['zeekr-7x', 184175], ['zeekr-7x-lr', 195175], ['zeekr-7x-awd', 233340], ['zeekr-009', 305995], ['zeekr-009-lux', 364115], ['zeekr-009-ultra', 374115]]
+  .every(([id, v]) => ZEEKR_SEEDS.find(s => s.id === id).price === v), 'Zeekr seeds');
+SEED_CARS.push(...ZEEKR_SEEDS);
 // car notes/promo are shown in English in both languages (prices.json carries the same English text)
 for (const s of SEED_CARS) { s.notes = trEN(s.notes || ''); if (s.promo) s.promo = trEN(s.promo); }
 
