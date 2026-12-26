@@ -1191,7 +1191,7 @@ const brandOf = car => ((car && car.brand) || 'e.MAS').trim() || 'e.MAS';
 const isEmas = b => /^e\.?mas$/i.test(b);  // the VSO template is the e.MAS (Jewel Sonic) one
 const protonForm = b => isEmas(b) || /^proton$/i.test(b);  // the template is a Proton form: keep its logo and Proton contacts
 const getDealer = brand => getDealers()[brand.toLowerCase()] || null;  // null = keep what the template prints
-const BRAND_LOGOS = { 'e.mas': 'logos/emas.png', proton: 'logos/proton.png', mazda: 'logos/mazda.png', byd: 'logos/byd.png', chery: 'logos/chery.png', jaecoo: 'logos/jaecoo.png', toyota: 'logos/toyota.png', honda: 'logos/honda.png', perodua: 'logos/perodua.png' };  // bundled logos; a logo the user uploads wins
+const BRAND_LOGOS = { 'e.mas': 'logos/emas.png', proton: 'logos/proton.png', mazda: 'logos/mazda.png', byd: 'logos/byd.png', chery: 'logos/chery.png', jaecoo: 'logos/jaecoo.png', jetour: 'logos/jetour.png', toyota: 'logos/toyota.png', honda: 'logos/honda.png', perodua: 'logos/perodua.png' };  // bundled logos; a logo the user uploads wins
 const brandTag = b => !b ? '' : BRAND_LOGOS[b.toLowerCase()] ? `<img class="btag" src="${BRAND_LOGOS[b.toLowerCase()]}" alt="${esc(b)}">` : `<span class="btag t">${esc(b)}</span>`;
 const brandLogo = (brand, d) => (d && d.logo) || BRAND_LOGOS[brand.toLowerCase()] || '';
 function setDealer(brand, d) { const all = getDealers(); all[brand.toLowerCase()] = d; localStorage.setItem(DEALER_KEY, JSON.stringify(all)); }
@@ -2261,6 +2261,41 @@ const JAECOO_SEEDS = JAECOO_ROWS.map(([id, k, ph, variant, nsp, reg, rt, plate, 
 console.assert(JAECOO_SEEDS.length === 7 && [['jaecoo-j5', 108000], ['jaecoo-j5ev', 118800], ['jaecoo-j7', 138800], ['jaecoo-j7awd', 148800], ['jaecoo-j7phev', 158800], ['jaecoo-j8', 178800], ['jaecoo-j8awd', 198800]]
   .every(([id, v]) => JAECOO_SEEDS.find(s => s.id === id).price === v), 'Jaecoo seeds');
 SEED_CARS.push(...JAECOO_SEEDS);
+
+// ---- Jetour (Peninsular price lists from jetour.com.my; T1 = launch price from press, Jul 2026) ----
+const JTB = 'https://jetour.com.my/models/';
+// key: [model, brochure, Peninsular price list]
+const JETOUR_DOCS = {
+  dashing: ['Dashing', 'wp-content/uploads/2025/08/Jetour-Dashing-eBrochure.pdf', 'wp-content/uploads/2026/01/JETOUR0005-Jetour-Dashing-Spec-Flyer-A4-Vertical-Peninsular.pdf'],
+  vt9: ['VT9', 'wp-content/uploads/2026/01/JETOUR0008-JETOUR-VT9-POSM_Brochure_Jan-2026.pdf', 'wp-content/uploads/2026/01/JETOUR0008-JETOUR-VT9-POSM_Spec-Sheet-Flyer_A4_Peninsular_Malaysia_Jan2026.pdf'],
+  t1: ['T1', 't1/assets/files/t1/T1%20Brochure_Booklet_NEW_FA_E.pdf', 't1/assets/files/t1/T1%20Est%20Price%20List%20PM%2022072026.pdf'],
+  t2: ['T2', 'wp-content/uploads/2026/03/JETOUR0041-Jetour-T2-eBrochure-16032026.pdf', 'wp-content/uploads/2026/03/JETOUR0041-Jetour-T2-Flyer_A4_Vertical.pdf'],
+  t2idm: ['T2 i-DM', 't2-phev/assets/temp/T2%20i-DM%20Brouchure.pdf', 't2-phev/assets/temp/JETOUR%20T2%20i-DM%20Price%20List%20(Peninsular%20Malaysia).pdf'],
+};
+// [id, docs key, photo, variant, selling price, reg, road tax, plate, sum insured, spec]; OTR = selling + reg + road tax + plate + ownership RM50
+const JETOUR_ROWS = [
+  ['dashing', 'dashing', 'dashing', 'Comfort', 109800, 150, 120, 80, 110000, '1.5 TCI · 156 PS · 230 Nm · 6DCT'],
+  ['dashing-prime', 'dashing', 'dashing', 'Prime', 116800, 150, 120, 80, 117000, '1.5 TCI · 156 PS · 230 Nm · 6DCT'],
+  ['vt9', 'vt9', 'vt9', 'Comfort', 118800, 150, 120, 80, 119000, '1.5 TCI · 156 PS · 230 Nm · 6DCT · 7-seater'],
+  ['vt9-prime', 'vt9', 'vt9', 'Prime', 123800, 150, 120, 80, 124000, '1.5 TCI · 156 PS · 230 Nm · 6DCT · 7-seater'],
+  ['t1', 't1', '', '1.5 TGDi 2WD', 129800, 150, 120, 80, 129000, '1.5 TGDi 2WD · estimated price, confirm with Jetour'],
+  ['t1-xwd', 't1', '', '2.0 TGDi XWD', 146800, 300, 439.2, 80, 146000, '2.0 TGDi XWD · estimated price, confirm with Jetour'],
+  ['t2', 't2', 't2', '2.0 TGDi XWD', 156800, 300, 439.2, 80, 156000, '2.0 TGDi · 180 kW · 375 Nm · 7DCT · XWD'],
+  ['t2idm', 't2idm', 't2idm', '1.5 TGDi i-DM', 162800, 150, 120, 80, 160000, 'PHEV · 1.5 TGDi + dual motor · 265 kW · 610 Nm · 18.4 kWh · up to 100+ km EV'],
+];
+const JETOUR_SEEDS = JETOUR_ROWS.map(([id, k, ph, variant, nsp, reg, rt, plate, ins, spec]) => {
+  const [model, br, pl] = JETOUR_DOCS[k], otr = round2(nsp + reg + rt + plate + 50), m = n => n.toLocaleString('en-MY');
+  return {
+    id: 'jetour-' + id, brand: 'Jetour', model, variant, photo: ph ? `photos/jetour-${ph}.png` : '',
+    price: otr, insured: ins, roadTax: rt, reg, plate, insp: 0,
+    brochures: [{ name: `Jetour ${model} Brochure`, type: 'application/pdf', url: JTB + br }, { name: `Jetour ${model} ${variant} Price List (Semenanjung)`, type: 'application/pdf', url: JTB + pl }],
+    notes: `${spec}\n\nPrivate Individual (Peninsular):\nOTR (excl. insurance) RM${m(otr)}\nRoad tax RM${rt} · Registration RM${reg} · Number plate RM${plate} · Ownership RM50\nSum insured RM${m(ins)}\nCompany registration fee RM500`,
+  };
+});
+// OTR totals as printed on the price lists (T1 computed from the launch price)
+console.assert(JETOUR_SEEDS.length === 8 && [['jetour-dashing', 110200], ['jetour-dashing-prime', 117200], ['jetour-vt9', 119200], ['jetour-vt9-prime', 124200], ['jetour-t2', 157669.2], ['jetour-t2idm', 163200]]
+  .every(([id, v]) => JETOUR_SEEDS.find(s => s.id === id).price === v), 'Jetour seeds');
+SEED_CARS.push(...JETOUR_SEEDS);
 // car notes/promo are shown in English in both languages (prices.json carries the same English text)
 for (const s of SEED_CARS) { s.notes = trEN(s.notes || ''); if (s.promo) s.promo = trEN(s.promo); }
 
