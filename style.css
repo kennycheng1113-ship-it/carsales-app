@@ -111,3 +111,41 @@ table.cmp tr.on td{background:var(--p2);font-weight:700}
 .tapshare{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:45;max-width:90%;box-shadow:0 4px 16px #0008}
 #iosHint{position:fixed;left:8px;right:8px;bottom:84px;z-index:44;background:#2a2a31;color:#fff;padding:12px 36px 12px 14px;border-radius:12px;font-size:14px;line-height:1.5}
 #iosHint b{color:#ffd54a}#iosHint button{position:absolute;right:6px;top:6px;background:none;border:0;color:#aaa;font-size:20px}
+
+/* ---- 2.16.1 visual polish (overrides above) ---- */
+header{background:rgba(0,0,0,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);height:calc(56px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+header h1{font-weight:800;letter-spacing:.2px}
+.hbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.08);border-radius:10px;font-weight:600}
+main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+nav#tabs{background:rgba(11,11,13,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding-bottom:env(safe-area-inset-bottom)}
+nav#tabs button{border-top:0;padding:8px 0 8px}
+nav#tabs button i{width:52px;height:30px;line-height:30px;text-align:center;border-radius:15px;transition:background .2s}
+nav#tabs button.active i{background:var(--p2)}
+.card{background:linear-gradient(180deg,#18181d,#131316);border-color:#24242b;border-radius:14px}
+.card.car,.pick,.brandpick,.chip,.seg button,nav#tabs button{transition:transform .12s,background .2s}
+.card.car:active,.brandpick:active,.btn:active,.chip:active{transform:scale(.97)}
+.card.car img,.card.car .ph{border-radius:10px}
+.card.car .price{font-size:17px}
+.card.car::after{content:'›';margin-left:auto;padding-left:4px;color:#55565f;font-size:26px;line-height:1}
+.btn{font-weight:600;border-radius:12px;transition:transform .12s,filter .2s}
+.btn.primary{background:linear-gradient(180deg,#f7cd63,#e6b03a);border-color:#e6b03a;box-shadow:0 2px 10px rgba(242,193,78,.25)}
+.btn.wa{background:linear-gradient(180deg,#25bd62,#1a9a4c);box-shadow:0 2px 10px rgba(31,168,85,.25)}
+input,select,textarea{border-radius:12px}
+h3.sec{font-size:12.5px;letter-spacing:.8px;margin-top:22px}
+.chip{padding:7px 14px}
+.chip.on{font-weight:700;box-shadow:0 2px 8px rgba(242,193,78,.25)}
+.seg{border-radius:12px}
+.result{background:linear-gradient(180deg,rgba(242,193,78,.10),rgba(242,193,78,.02));border-width:1px;border-radius:16px}
+.overlay{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fadeIn .18s ease-out}
+.sheet{border-radius:20px 20px 0 0;border-top:1px solid #2c2c34;padding-top:22px;padding-bottom:calc(24px + env(safe-area-inset-bottom));position:relative;animation:slideUp .22s ease-out}
+.sheet::before{content:'';position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#3a3a44}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes slideUp{from{transform:translateY(40px)}}
+#toast{background:rgba(42,42,49,.95);box-shadow:0 6px 24px rgba(0,0,0,.5);border:1px solid #3a3a44}
+.brandpick{border-radius:16px;padding:18px 20px}
+.brandpick img{border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.brandpick .bname{font-size:22px;color:var(--mu)}
+.brandpick.last{box-shadow:0 0 0 1px var(--p),0 4px 18px rgba(242,193,78,.15)}
+.hero{border-radius:16px}
+.empty i{opacity:.8}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

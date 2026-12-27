@@ -352,7 +352,7 @@ async function viewCars() {
   const draw = () => {
     const q = carQuery.toLowerCase();
     if ($('#brands')) $('#brands').innerHTML = [['', '全部'], ...brands.map(b => [b, b])].map(([k, l]) =>
-      `<button class="chip ${carBrand === k ? 'on' : ''}" data-b="${esc(k)}">${esc(l)} (${cars.filter(c => !k || (c.brand || '').trim() === k).length})</button>`).join('');
+      `<button class="chip ${carBrand === k ? 'on' : ''}" data-b="${esc(k)}"><span>${esc(l)}</span> (${cars.filter(c => !k || (c.brand || '').trim() === k).length})</button>`).join('');
     const list = cars.filter(c => (!carBrand || (c.brand || '').trim() === carBrand) && carName(c).toLowerCase().includes(q));
     $('#list').innerHTML = list.length ? list.map(c => `
       <div class="card car" data-id="${c.id}">
@@ -718,7 +718,7 @@ async function viewLoan() {
       ${field('discount', 'Official Rebate (RM)', loan.discount, 'number', 'placeholder="0"')}
       ${field('discTI', 'Trade-in Rebate (RM)', loan.discTI, 'number', 'placeholder="0"')}
       ${field('discGov', 'Government & Corporate Rebate (RM)', loan.discGov, 'number', 'placeholder="0"')}
-      ${field('discJS', 'Jewel Sonic Rebate (RM)', loan.discJS, 'number', 'placeholder="0"')}
+      ${field('discJS', 'Dealer Rebate (RM)', loan.discJS, 'number', 'placeholder="0"')}
       <label for="down">首付 Down payment</label>
       <div class="inline"><input id="down" type="number" inputmode="decimal" step="any" value="${esc(loan.down)}">
         <div class="seg" id="downMode"><button data-v="pct">%</button><button data-v="rm">RM</button></div></div>
@@ -948,8 +948,8 @@ async function viewCustomers() {
   const match = (c, f) => !inBrand(c) ? false : f === 'all' || (f === 'due' ? isDue(c) : (c.status || 'new') === f);
   const draw = () => {
     if ($('#cbrands')) $('#cbrands').innerHTML = [['', '全部牌子'], ...brands.map(b => [b, b])].map(([k, l]) =>
-      `<button class="chip ${custBrand === k ? 'on' : ''}" data-b="${esc(k)}">${esc(l)} (${list.filter(c => !k || bOf(c) === k).length})</button>`).join('');
-    $('#chips').innerHTML = chipDefs.map(([k, l]) => `<button class="chip ${custFilter === k ? 'on' : ''}" data-f="${k}">${l} (${list.filter(c => match(c, k)).length})</button>`).join('');
+      `<button class="chip ${custBrand === k ? 'on' : ''}" data-b="${esc(k)}"><span>${esc(l)}</span> (${list.filter(c => !k || bOf(c) === k).length})</button>`).join('');
+    $('#chips').innerHTML = chipDefs.map(([k, l]) => `<button class="chip ${custFilter === k ? 'on' : ''}" data-f="${k}"><span>${l}</span> (${list.filter(c => match(c, k)).length})</button>`).join('');
     const q = custQuery.toLowerCase();
     const f = list.filter(c => match(c, custFilter))
       .filter(c => [c.name, c.phone, c.ic, c.email, custCar(c, carMap)].join(' ').toLowerCase().includes(q))
@@ -1176,7 +1176,7 @@ function vsoDefaults(c, car) {
   if (q && !price) { v.nsp = round2(q.price); v.rebate = q.disc || ''; }
   return v;
 }
-const REBATES = [['rebate', 'Official'], ['rebateTI', 'Trade-in'], ['rebateGov', 'Gov & Corp'], ['rebateJS', 'Jewel Sonic']];
+const REBATES = [['rebate', 'Official'], ['rebateTI', 'Trade-in'], ['rebateGov', 'Gov & Corp'], ['rebateJS', 'Dealer']];
 const rebateSum = v => REBATES.reduce((s, [k]) => s + num(v[k]), 0);
 function vsoTotals(v) {
   const n = k => num(v[k]);
@@ -1199,15 +1199,17 @@ const brandTag = b => !b ? '' : BRAND_LOGOS[b.toLowerCase()] ? `<img class="btag
 const brandLogo = (brand, d) => (d && d.logo) || BRAND_LOGOS[brand.toLowerCase()] || '';
 function setDealer(brand, d) { const all = getDealers(); all[brand.toLowerCase()] = d; localStorage.setItem(DEALER_KEY, JSON.stringify(all)); }
 
+const JS_DEALER = { company: 'JEWEL SONIC SDN BHD (1355257-P)', address: '2AT-8, GROUND FLOOR\nIOI CITY MALL, LEBUH IRC, IOI RESORT CITY\n62502 PUTRAJAYA, WILAYAH PERSEKUTUAN', tel: '03-89586262 HP: 011-16228871', bank: 'RHB BANK 2160 3900 0069 07\nIOI PUTRAJAYA' };
+const dealerFor = brand => getDealer(brand) || (isEmas(brand) ? JS_DEALER : { company: '', address: '', tel: '' });
+async function dealerOf(c) { const car = c.carId ? await get('cars', c.carId) : null; return dealerFor(brandOf(car)); }
+const dealerHead = d => [d.company, ...(d.address || '').split('\n')].map(s => s.trim()).filter(Boolean);
 async function viewVso(id) {
   const c = await get('customers', id);
   if (!c) { stack.pop(); render(); return; }
   const cars = (await brandCars()).sort(carSort);
   const car = cars.find(x => x.id === c.carId);
   const v = Object.assign(vsoDefaults(c, car), c.vso || {});
-  const brand = brandOf(car), dl = getDealer(brand) || (isEmas(brand)
-    ? { company: 'JEWEL SONIC SDN BHD (1355257-P)', address: '2AT-8, GROUND FLOOR\nIOI CITY MALL, LEBUH IRC, IOI RESORT CITY\n62502 PUTRAJAYA, WILAYAH PERSEKUTUAN', tel: '03-89586262 HP: 011-16228871' }
-    : { company: '', address: '', tel: '' });
+  const brand = brandOf(car), dl = dealerFor(brand);
   header('VSO · ' + c.name, { back: true });
   const f = (k, label, type = 'text', ph = '') => field('v_' + k, label, v[k], type, `${type === 'number' ? 'inputmode="decimal"' : ''} placeholder="${esc(ph)}"`);
   const sel = k => `<label for="v_${k}">${PROFILE[k][0]}</label><select id="v_${k}"><option value="">—</option>${PROFILE[k][1].map(o => `<option ${o === v[k] ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
@@ -1219,6 +1221,7 @@ async function viewVso(id) {
       ${area('d_address', '地址 Address（最多 3 行）', dl.address)}
       ${field('d_tel', '电话 Tel', dl.tel)}
       ${field('d_email', 'Email（VSO 底部 Please Note 用）', dl.email || '', 'email')}
+      ${area('d_bank', '银行户口 Bank account（Balance 表用）', dl.bank || '')}
       ${protonForm(brand) ? '' : `<label>${esc(brand)} Logo（右上角）</label>
       <div class="row"><img id="d_logoImg" src="${brandLogo(brand, dl)}" style="max-height:60px;max-width:160px;${brandLogo(brand, dl) ? '' : 'display:none'}">
         <label class="btn">🖼 选 Logo 图<input type="file" id="d_logo" accept="image/*" hidden></label></div>`}</div>
@@ -1230,7 +1233,7 @@ async function viewVso(id) {
     <div class="card form"><h3>价钱 (RM)</h3>
       ${f('nsp', 'Net Selling Price', 'number')}${f('inspect', 'Inspection & Handling', 'number')}${f('metallic', 'Metallic Paint', 'number')}
       ${f('acc', 'Accessories Package', 'number')}${f('plate', 'Number Plate', 'number')}${f('otherName', 'OTHER 名称')}${f('otherAmt', 'OTHER (RM)', 'number')}
-      ${f('rebate', 'Official Rebate', 'number')}${f('rebateTI', 'Trade-in Rebate', 'number')}${f('rebateGov', 'Government & Corporate Rebate', 'number')}${f('rebateJS', 'Jewel Sonic Rebate', 'number')}${f('reg', 'Registration Fee', 'number')}${f('roadTax', 'Road Tax', 'number')}${f('hpFee', 'H.P Ownership Claim Fee', 'number')}
+      ${f('rebate', 'Official Rebate', 'number')}${f('rebateTI', 'Trade-in Rebate', 'number')}${f('rebateGov', 'Government & Corporate Rebate', 'number')}${f('rebateJS', 'Dealer Rebate', 'number')}${f('reg', 'Registration Fee', 'number')}${f('roadTax', 'Road Tax', 'number')}${f('hpFee', 'H.P Ownership Claim Fee', 'number')}
       ${f('ins', '保险 Insurance Payment', 'number')}${f('insured', 'Insured Value', 'number')}${f('insCo', 'Insurance Company')}${f('coverNote', 'Cover Note No')}${f('ncb', 'NCB %', 'number')}
       <div id="vTot"></div></div>
     <div class="card form"><h3>Customer Profile</h3>${Object.keys(PROFILE).map(sel).join('')}
@@ -1249,6 +1252,7 @@ async function viewVso(id) {
   const persist = async () => {
     const d = { company: val('d_company'), address: $('#d_address').value.trim(), tel: val('d_tel') };
     if (val('d_email')) d.email = val('d_email');
+    if ($('#d_bank').value.trim()) d.bank = $('#d_bank').value.trim();
     if (dl.logo) d.logo = dl.logo;
     if (d.logo || getDealer(brand) || JSON.stringify(d) !== JSON.stringify(dl)) setDealer(brand, d);
     c.vso = read(); if (num(c.vso.booking)) advance(c, 'booked'); c.updatedAt = Date.now(); await put('customers', c); };
@@ -1365,7 +1369,7 @@ async function vsoPdf(c, v) {
 const BAL_ROWS = [['nsp', 'Gov.App.nett selling Price', 'p'], ['reg', 'Regn Fee/Transfer Fee', 'p'], ['roadTax', 'Road Tax', 'p'], ['own', 'Ownership Claim', 'p'],
   ['inter', 'Interchange fee', 'p'], ['plate', 'Number Plate', 'p'], ['pusp', 'Puspakom Fees (B2)', 'p'], ['ins', 'Insurance Premium', 'p'], ['acc', 'Accessories', 'p'],
   ['charger', 'Charger 22KW', 'p'], ['admin', 'Others (Admin CC)', 'p'],
-  ['pronet', 'Pronet Discount', 'd'], ['gov', 'Government Rebate', 'd'], ['ucm', 'UCM Trade In Rebate', 'd'], ['js', 'Jewel Sonic Rebate', 'd'], ['othDisc', 'Others', 'd']];
+  ['pronet', 'Pronet Discount', 'd'], ['gov', 'Government Rebate', 'd'], ['ucm', 'UCM Trade In Rebate', 'd'], ['js', 'Dealer Rebate', 'd'], ['othDisc', 'Others', 'd']];
 const BAL_PAY = [['deposit', 'Deposit'], ['pay1', 'Balance payment'], ['pay2', 'Balance payment'], ['pay3', 'Balance payment']];
 function balDefaults(c, car) {
   const v = Object.assign(vsoDefaults(c, car), c.vso || {});
@@ -1415,13 +1419,13 @@ async function viewBal(id) {
 }
 
 async function balPdf(c, b) {
-  const s = getSettings(), t = balTotals(b);
+  const s = getSettings(), t = balTotals(b), dl = await dealerOf(c);
   const W = 1240, H = 1754, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#000';
   const tx = (x, y, str, size = 22, bold = '', align = 'left') => { if (str === '' || str == null) return; g.font = `${bold} ${size}px sans-serif`; g.textAlign = align; g.fillText(String(str), x, y); };
   const amt = v => num(v) || v === 0 ? round2(num(v)).toLocaleString('en-MY', { minimumFractionDigits: 2 }) : '';
   const line = (x1, y1, x2, y2, w = 1) => { g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
-  ['JEWEL SONIC SDN BHD (1355257-P)', '2AT-8, GROUND FLOOR', 'IOI CITY MALL, LEBUH IRC, IOI RESORT CITY, 62502 PUTRAJAYA', 'TEL : 03-89586262 / 011-16228871'].forEach((l, i) => tx(90, 90 + i * 32, l, i ? 22 : 28, i ? '' : 'bold'));
+  [...dealerHead(dl), dl.tel ? 'TEL : ' + dl.tel : ''].filter(Boolean).forEach((l, i) => tx(90, 90 + i * 32, l, i ? 22 : 28, i ? '' : 'bold'));
   tx(W / 2, 260, 'Vehicle Balance Payment Form', 34, 'bold', 'center'); line(90, 280, W - 90, 280, 2);
   const info = [['Sales Executive', s.sales || DEFAULTS.sales, 'Date', b.date ? b.date.split('-').reverse().join('/') : ''], ['Customer Name', c.name, 'VSO No', b.vsoNo],
     ['Model', b.model, 'YM', b.year], ['Chassis No & Colour', [b.chassis, b.colour].filter(Boolean).join(' / '), '', '']];
@@ -1439,7 +1443,7 @@ async function balPdf(c, b) {
   y -= 20; line(X - 200, y, X, y, 2); y += 38;
   row(t.short > 0 ? 'Short payment (balance to pay)' : t.short < 0 ? 'Overpaid' : 'Fully paid', Math.abs(t.short), { bold: true });
   if (b.remark) { tx(90, y, 'Remarks: ' + b.remark, 20); y += 36; }
-  ['RHB BANK 2160 3900 0069 07', 'IOI PUTRAJAYA', '(Payable to JEWEL SONIC SDN BHD)', '(1355257-P)'].forEach((l, i) => tx(820, y + 20 + i * 30, l, 20, i ? '' : 'bold'));
+  (dl.bank ? [...dl.bank.split('\n'), dl.company ? '(Payable to ' + dl.company + ')' : ''] : []).filter(Boolean).forEach((l, i) => tx(820, y + 20 + i * 30, l, 20, i ? '' : 'bold'));
   y += 170; tx(90, y, 'Approved for Registration: ______________________', 22); tx(820, y, 'Date : ____________', 22);
   tx(90, y + 50, 'Manager/DP name : ______________________', 22);
   return a4Pdf(cv);
@@ -1474,10 +1478,11 @@ async function viewEhak(id) {
   };
 }
 async function ehakPdf(c, e) {
+  const dl = await dealerOf(c);
   const W = 1240, cv = document.createElement('canvas'); cv.width = W; cv.height = 1754;
   const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, 1754); g.fillStyle = '#000';
   const tx = (x, y, s, size = 26, bold = '', align = 'left') => { if (!s) return; g.font = `${bold} ${size}px sans-serif`; g.textAlign = align; g.fillText(String(s), x, y, W - x - 110); };
-  ['JEWEL SONIC SDN BHD (1355257-P)', '2AT-8, GROUND FLOOR', 'IOI CITY MALL, LEBUH IRC, IOI RESORT CITY', '62502 PUTRAJAYA'].forEach((l, i) => tx(W / 2, 150 + i * 38, l, i ? 26 : 32, i ? '' : 'bold', 'center'));
+  dealerHead(dl).slice(0, 4).forEach((l, i) => tx(W / 2, 150 + i * 38, l, i ? 26 : 32, i ? '' : 'bold', 'center'));
   g.lineWidth = 2; g.beginPath(); g.moveTo(110, 300); g.lineTo(W - 110, 300); g.stroke();
   tx(110, 380, 'To : ' + (e.bank || '').toUpperCase()); tx(820, 380, 'Date : ' + (e.date ? e.date.split('-').reverse().join('/') : ''));
   tx(110, 480, 'Dear Sir,');
@@ -1522,10 +1527,10 @@ async function viewRefund(id) {
   $('#rSave').onclick = async () => { await persist(); toast('已保存'); };
   $('#rPdf').onclick = async () => {
     await persist();
-    try { shareDataFile(`Refund ${c.name}.pdf`, await refundPdf(r), 'application/pdf'); } catch (e) { toast('出错: ' + e.message); }
+    try { shareDataFile(`Refund ${c.name}.pdf`, await refundPdf(r, await dealerOf(c)), 'application/pdf'); } catch (e) { toast('出错: ' + e.message); }
   };
 }
-async function refundPdf(r) {
+async function refundPdf(r, dl) {
   const W = 1240, cv = document.createElement('canvas'); cv.width = W; cv.height = 1754;
   const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, 1754); g.fillStyle = '#000'; g.strokeStyle = '#000';
   const tx = (x, y, s, size = 22, bold = '', align = 'left') => { if (s === '' || s == null) return; g.font = `${bold} ${size}px sans-serif`; g.textAlign = align; g.fillText(String(s), x, y); };
@@ -1533,7 +1538,7 @@ async function refundPdf(r) {
   const L = 90, R = W - 90, V = 420;
   const sec = (y, s) => { g.fillStyle = '#e8e8e8'; g.fillRect(L, y - 28, R - L, 38); g.fillStyle = '#000'; tx(L + 10, y, s, 22, 'bold'); };
   const fld = (y, label, val, x = L + 10, vx = V, bold = 'bold', w = R) => { tx(x, y, label, 20); tx(vx, y, val, 24, bold); ln(vx - 10, y + 10, w, y + 10); };
-  tx(W / 2, 110, 'JEWEL SONIC SDN BHD (1355257-P)', 32, 'bold', 'center');
+  tx(W / 2, 110, (dl && dl.company) || '', 32, 'bold', 'center');
   tx(W / 2, 170, 'REFUND APPLICATION FORM', 28, 'bold', 'center'); tx(W / 2, 205, '( Terms: 30 working days )', 20, '', 'center');
   sec(280, 'A. CUSTOMER CONTACT DETAILS');
   fld(340, 'Vehicle No **', r.vehNo, L + 10, V, 'bold', 760); fld(340, 'SA', r.sa, 790, 850);
@@ -1584,7 +1589,7 @@ async function mergeCustomerPdf(c) {
         page.drawImage(im, { x: (A4[0] - w) / 2, y: (A4[1] - h) / 2, width: w, height: h });
       }
     }
-    shareDataFile(`${c.name} 贷款文件 ${today()}.pdf`, await out.saveAsBase64({ dataUri: true }), 'application/pdf');
+    shareDataFile(`${c.name} ${trI18n("贷款文件")} ${today()}.pdf`, await out.saveAsBase64({ dataUri: true }), 'application/pdf');
   } catch (e) { toast('出错: ' + e.message + '（加密的 PDF 可能合不了）'); }
 }
 
@@ -1605,7 +1610,7 @@ async function viewEpp(id, pre) {
       ${field('eReb', '这个月 Official Rebate (RM)', st.rebate, 'number', 'inputmode="decimal"')}
       ${field('eRebTI', 'Trade-in Rebate (RM)', p.ti || '', 'number', 'inputmode="decimal"')}
       ${field('eRebGov', 'Government & Corporate Rebate (RM)', p.gov || '', 'number', 'inputmode="decimal"')}
-      ${field('eRebJS', 'Jewel Sonic Rebate (RM)', p.js || '', 'number', 'inputmode="decimal"')}
+      ${field('eRebJS', 'Dealer Rebate (RM)', p.js || '', 'number', 'inputmode="decimal"')}
       ${field('eIns', '保险 Insurance (RM) — 填了图上才写 OTR', p.ins || '', 'number', 'inputmode="decimal"')}
       ${field('eDown', '首付 % （Full loan 填 0）', st.down, 'number', 'inputmode="decimal"')}
       <div class="row"><button class="btn small" data-dp="0">Full loan</button><button class="btn small" data-dp="10">10%</button><button class="btn small" data-dp="20">20%</button></div>
@@ -1616,7 +1621,7 @@ async function viewEpp(id, pre) {
     <img id="ePrev" class="photoPrev">
     <div class="row"><button class="btn primary" id="eShare">📤 分享图片</button></div>`;
   const read = () => {
-    st.carId = val('eCar'); st.rebates = [['Official Rebate', 'eReb'], ['Trade-in Rebate', 'eRebTI'], ['Gov & Corporate Rebate', 'eRebGov'], ['Jewel Sonic Rebate', 'eRebJS']].map(([l, k]) => [l, num(val(k))]).filter(r => r[1] > 0); st.rebate = st.rebates.reduce((s, r) => s + r[1], 0); st.down = num(val('eDown')); st.rate = num(val('eRate'));
+    st.carId = val('eCar'); st.rebates = [['Official Rebate', 'eReb'], ['Trade-in Rebate', 'eRebTI'], ['Gov & Corporate Rebate', 'eRebGov'], ['Dealer Rebate', 'eRebJS']].map(([l, k]) => [l, num(val(k))]).filter(r => r[1] > 0); st.rebate = st.rebates.reduce((s, r) => s + r[1], 0); st.down = num(val('eDown')); st.rate = num(val('eRate'));
     st.ins = num(val('eIns'));
     st.years = val('eYears').split(/[,，\s]+/).map(Number).filter(n => n > 0 && n <= 12).slice(0, 4);
   };
@@ -1631,7 +1636,7 @@ async function viewEpp(id, pre) {
   $('#eRate').oninput = () => { st.bank = ''; drawBanks(); draw(); };
   drawBanks();
   $('#eSaveReb').onclick = async () => { read(); const car = pickCar(); if (!car) return; car.rebate = num(val('eReb')); car.updatedAt = Date.now(); await put('cars', car); toast('已存到 ' + carName(car)); };
-  $('#eShare').onclick = () => url && shareDataFile(`${carName(pickCar())} 月供.png`, url, 'image/png');
+  $('#eShare').onclick = () => url && shareDataFile(`${carName(pickCar())} ${trI18n("月供")}.png`, url, 'image/png');
   draw();
 }
 
@@ -2181,7 +2186,7 @@ const BYD_SEEDS = BYD_ROWS.map(([id, k, variant, rrp, rt]) => {
     id: 'byd-' + id, brand: 'BYD', model, variant, photo: `photos/byd-${k}.webp`,
     price: otr, insured: Math.floor(rrp / 1000) * 1000, roadTax: rt, reg: 300, plate: 150, insp: 200,
     brochures: [{ name: `BYD ${model} Brochure`, type: 'application/pdf', url: BYB + br }, { name: `BYD ${model} Price List (Semenanjung)`, type: 'application/pdf', url: BYB + pl }],
-    notes: `电动车 EV\n\n西马 Personal：\nRRP RM${rrp.toLocaleString('en-MY')}\n路税 ${rt ? 'RM' + rt : '豁免 Exempted'} · 注册 RM300 · EV 车牌 RM150 · Inspection (B2) RM200 · Ownership RM50\nOTR (没保险) RM${otr.toLocaleString('en-MY')}\n保额按车价估计，请以保险公司为准\n公司名下注册费 RM500`,
+    notes: `电动车 EV\n\n西马 Personal：\nRRP RM${rrp.toLocaleString('en-MY')}\n路税 ${rt ? 'RM' + rt : '豁免'} · 注册 RM300 · EV 车牌 RM150 · Inspection (B2) RM200 · Ownership RM50\nOTR (没保险) RM${otr.toLocaleString('en-MY')}\n保额按车价估计，请以保险公司为准\n公司名下注册费 RM500`,
   };
 });
 // OTR totals as printed on the price lists
@@ -2559,7 +2564,7 @@ async function viewSaDir() {
     <p class="hint">要加入或退出名录，请联络卖 app 给你的人。</p>`;
   const draw = () => {
     const q = saQuery.toLowerCase();
-    $('#brands').innerHTML = [['', '全部'], ...brands.map(b => [b, b])].map(([k, l]) => `<button class="chip ${saBrand === k ? 'on' : ''}" data-b="${esc(k)}">${esc(l)} (${sa.filter(x => !k || x.b === k).length})</button>`).join('');
+    $('#brands').innerHTML = [['', '全部'], ...brands.map(b => [b, b])].map(([k, l]) => `<button class="chip ${saBrand === k ? 'on' : ''}" data-b="${esc(k)}"><span>${esc(l)}</span> (${sa.filter(x => !k || x.b === k).length})</button>`).join('');
     const list = sa.filter(x => (!saBrand || x.b === saBrand) && [x.n, x.d, x.a].join(' ').toLowerCase().includes(q));
     $('#list').innerHTML = list.length ? list.map((x, i) => `<div class="card">
         <b>${esc(x.n)}</b> · ${esc(x.b || '')}<div class="muted">${esc([x.d, x.a].filter(Boolean).join(' · '))}</div>
