@@ -1194,7 +1194,7 @@ const brandOf = car => ((car && car.brand) || 'e.MAS').trim() || 'e.MAS';
 const isEmas = b => /^e\.?mas$/i.test(b);  // the VSO template is the e.MAS (Jewel Sonic) one
 const protonForm = b => isEmas(b) || /^proton$/i.test(b);  // the template is a Proton form: keep its logo and Proton contacts
 const getDealer = brand => getDealers()[brand.toLowerCase()] || null;  // null = keep what the template prints
-const BRAND_LOGOS = { 'e.mas': 'logos/emas.png', proton: 'logos/proton.png', mazda: 'logos/mazda.png', byd: 'logos/byd.png', chery: 'logos/chery.png', jaecoo: 'logos/jaecoo.png', jetour: 'logos/jetour.png', zeekr: 'logos/zeekr.png', toyota: 'logos/toyota.png', honda: 'logos/honda.png', perodua: 'logos/perodua.png' };  // bundled logos; a logo the user uploads wins
+const BRAND_LOGOS = { 'e.mas': 'logos/emas.png', proton: 'logos/proton.png', mazda: 'logos/mazda.png', byd: 'logos/byd.png', chery: 'logos/chery.png', jaecoo: 'logos/jaecoo.png', jetour: 'logos/jetour.png', zeekr: 'logos/zeekr.png', xpeng: 'logos/xpeng.png', toyota: 'logos/toyota.png', honda: 'logos/honda.png', perodua: 'logos/perodua.png' };  // bundled logos; a logo the user uploads wins
 const brandTag = b => !b ? '' : BRAND_LOGOS[b.toLowerCase()] ? `<img class="btag" src="${BRAND_LOGOS[b.toLowerCase()]}" alt="${esc(b)}">` : `<span class="btag t">${esc(b)}</span>`;
 const brandLogo = (brand, d) => (d && d.logo) || BRAND_LOGOS[brand.toLowerCase()] || '';
 function setDealer(brand, d) { const all = getDealers(); all[brand.toLowerCase()] = d; localStorage.setItem(DEALER_KEY, JSON.stringify(all)); }
@@ -2334,6 +2334,35 @@ const ZEEKR_SEEDS = ZEEKR_ROWS.map(([id, k, ph, variant, nsp, rt, spec]) => {
 console.assert(ZEEKR_SEEDS.length === 8 && [['zeekr-x', 159995], ['zeekr-x-awd', 177465], ['zeekr-7x', 184175], ['zeekr-7x-lr', 195175], ['zeekr-7x-awd', 233340], ['zeekr-009', 305995], ['zeekr-009-lux', 364115], ['zeekr-009-ultra', 374115]]
   .every(([id, v]) => ZEEKR_SEEDS.find(s => s.id === id).price === v), 'Zeekr seeds');
 SEED_CARS.push(...ZEEKR_SEEDS);
+// XPeng (Bermaz XPeng): OTR from the Malaysian launch / CKD price announcements; road tax / fee split is estimated
+const XPB = 'https://s-cdn.xpeng.com/commoncms/prod/2026-11-11/';
+// key: [model, brochure, spec sheet]
+const XPENG_DOCS = {
+  g6: ['G6', 'fa3ed41102d94eb09b552c88e483f4ff.pdf', 'a6130a4e376b4711806b741f07b2f4ca.pdf'],
+  x9: ['X9', '553fbc6101d4447881c703e7d4933704.pdf', '9a7e88ebb89d4f16979d8343322f3e0e.pdf'],
+};
+// [id, docs key, variant, net selling price, road tax, spec]; every car adds reg RM300 + EV plate RM200 + ownership RM50
+const XPENG_ROWS = [
+  ['g6', 'g6', 'RWD Standard Range', 158888, 510, 'EV · RWD · 185 kW · 68.5 kWh LFP · 480 km (WLTP) · 0-100 6.9 s · CKD'],
+  ['g6-lr', 'g6', 'RWD Long Range', 178888, 575, 'EV · RWD · 218 kW · 80.8 kWh LFP · 535 km (WLTP) · 0-100 6.7 s · CKD'],
+  ['g6-awd', 'g6', 'AWD Performance', 189888, 1085, 'EV · AWD · 358 kW · 80.8 kWh LFP · 510 km (WLTP) · 0-100 4.1 s · CKD'],
+  ['x9', 'x9', '2WD Standard Range', 279888, 635, 'EV MPV · 7-seater · 250 kW · 94.8 kWh LFP · 535 km (WLTP) · 0-100 8.2 s · CBU'],
+  ['x9-lr', 'x9', '2WD Long Range', 297888, 635, 'EV MPV · 7-seater · 250 kW · 110 kWh NMC · 615 km (WLTP) · 0-100 7.75 s · CBU'],
+  ['x9-awd', 'x9', 'AWD Performance', 333888, 1135, 'EV MPV · 7-seater · AWD · 110 kWh NMC · 580 km (WLTP) · 0-100 5.9 s · CBU'],
+];
+const XPENG_SEEDS = XPENG_ROWS.map(([id, k, variant, nsp, rt, spec]) => {
+  const [model, br, sp] = XPENG_DOCS[k], otr = round2(nsp + 300 + rt + 200 + 50), ins = Math.floor(nsp / 1000) * 1000, m = n => n.toLocaleString('en-MY');
+  return {
+    id: 'xpeng-' + id, brand: 'XPeng', model, variant, photo: `photos/xpeng-${k}.webp`,
+    price: otr, insured: ins, roadTax: rt, reg: 300, plate: 200, insp: 0,
+    brochures: [{ name: `XPeng ${model} Brochure`, type: 'application/pdf', url: XPB + br }, { name: `XPeng ${model} Specifications`, type: 'application/pdf', url: XPB + sp }],
+    notes: `${spec}\n\nPrivate Individual (Peninsular):\nOTR (excl. insurance) RM${m(otr)}\nSelling price RM${m(nsp)} + road tax, registration, EV plate and ownership (fee split estimated, confirm with XPeng)\nSum insured about RM${m(ins)} (estimate, confirm with insurer)`,
+  };
+});
+// OTR totals as announced
+console.assert(XPENG_SEEDS.length === 6 && [['xpeng-g6', 159948], ['xpeng-g6-lr', 180013], ['xpeng-g6-awd', 191523], ['xpeng-x9', 281073], ['xpeng-x9-lr', 299073], ['xpeng-x9-awd', 335573]]
+  .every(([id, v]) => XPENG_SEEDS.find(s => s.id === id).price === v), 'XPeng seeds');
+SEED_CARS.push(...XPENG_SEEDS);
 // car notes/promo are shown in English in both languages (prices.json carries the same English text)
 for (const s of SEED_CARS) { s.notes = trEN(s.notes || ''); if (s.promo) s.promo = trEN(s.promo); }
 
