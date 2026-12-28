@@ -912,7 +912,14 @@ const STATUS = {
   lost: ['没成交', '#8a8f9c'],
 };
 // move status forward only (never back): new→follow→booked→lou→arrived→delivered
-const advance = (c, s) => { const o = ['new', 'follow', 'booked', 'lou', 'arrived', 'delivered']; if (o.indexOf(c.status || 'new') < o.indexOf(s) && c.status !== 'lost') c.status = s; };
+const setStatus = (c, s) => { if (c.status !== s) { c.status = s; c.statusAt = Object.assign({}, c.statusAt, { [s]: today() }); } };
+const advance = (c, s) => { const o = ['new', 'follow', 'booked', 'lou', 'arrived', 'delivered']; if (o.indexOf(c.status || 'new') < o.indexOf(s) && c.status !== 'lost') setStatus(c, s); };
+// this month's bookings / deliveries; customers from before status dates were kept count by last update
+const monthCount = (list, s, ym = today().slice(0, 7)) => list.filter(c => {
+  const d = (c.statusAt || {})[s] || (c.status === s && c.updatedAt ? new Date(c.updatedAt - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10) : '');
+  return d.startsWith(ym);
+}).length;
+console.assert(monthCount([{ statusAt: { booked: today() } }, { statusAt: { booked: '2000-01-01' } }, { status: 'booked' }], 'booked') === 1, 'monthCount');
 const badge = s => { const x = STATUS[s] || STATUS.new; return `<span class="badge" style="background:${x[1]}">${x[0]}</span>`; };
 const isDue = c => c.followUp && c.followUp <= today() && !['delivered', 'lost'].includes(c.status);
 const custCar = (c, carMap) => [c.carId && carMap[c.carId], c.carText].filter(Boolean).join(' · ');
@@ -943,6 +950,7 @@ async function viewCustomers() {
   if (!brands.includes(custBrand)) custBrand = '';
   M().innerHTML = `<div class="search"><input id="q" type="search" placeholder="🔍 搜索名字 / 电话 / IC / 车款…" value="${esc(custQuery)}"></div>
     ${brands.length > 1 ? '<div class="chips" id="cbrands"></div>' : ''}<div class="chips" id="chips"></div><div id="list"></div>`;
+  if (list.length) $('#chips').insertAdjacentHTML('beforebegin', `<div class="card stats"><span>📊 本月</span><b>${monthCount(list, 'booked')}</b><small>订车</small><b>${monthCount(list, 'delivered')}</b><small>交车</small><b>${list.filter(c => (c.createdAt ? new Date(c.createdAt) : new Date(0)).toISOString().slice(0, 7) === today().slice(0, 7)).length}</b><small>新顾客</small></div>`);
   const chipDefs = [['all', '全部'], ['due', '⏰ 要跟进'], ...Object.entries(STATUS).map(([k, v]) => [k, v[0]])];
   const inBrand = c => !custBrand || bOf(c) === custBrand;
   const match = (c, f) => !inBrand(c) ? false : f === 'all' || (f === 'due' ? isDue(c) : (c.status || 'new') === f);
@@ -1039,7 +1047,7 @@ async function viewCustomer(id) {
     const o = modal(`<h3>改状态</h3>${Object.entries(STATUS).map(([k, v]) => `<div class="pick" data-s="${k}">${badge(k)} ${k === c.status ? '✓' : ''}</div>`).join('')}`);
     o.querySelector('.sheet').onclick = async e => {
       const el = e.target.closest('[data-s]'); if (!el) return;
-      c.status = el.dataset.s; await save(); closeModal(); render();
+      setStatus(c, el.dataset.s); await save(); closeModal(); render();
     };
   };
   $('#fu').onclick = () => {
@@ -1194,7 +1202,7 @@ const brandOf = car => ((car && car.brand) || 'e.MAS').trim() || 'e.MAS';
 const isEmas = b => /^e\.?mas$/i.test(b);  // the VSO template is the e.MAS (Jewel Sonic) one
 const protonForm = b => isEmas(b) || /^proton$/i.test(b);  // the template is a Proton form: keep its logo and Proton contacts
 const getDealer = brand => getDealers()[brand.toLowerCase()] || null;  // null = keep what the template prints
-const BRAND_LOGOS = { 'e.mas': 'logos/emas.png', proton: 'logos/proton.png', mazda: 'logos/mazda.png', byd: 'logos/byd.png', chery: 'logos/chery.png', jaecoo: 'logos/jaecoo.png', jetour: 'logos/jetour.png', zeekr: 'logos/zeekr.png', xpeng: 'logos/xpeng.png', toyota: 'logos/toyota.png', honda: 'logos/honda.png', perodua: 'logos/perodua.png' };  // bundled logos; a logo the user uploads wins
+const BRAND_LOGOS = { 'e.mas': 'logos/emas.png', proton: 'logos/proton.png', mazda: 'logos/mazda.png', byd: 'logos/byd.png', chery: 'logos/chery.png', jaecoo: 'logos/jaecoo.png', jetour: 'logos/jetour.png', zeekr: 'logos/zeekr.png', xpeng: 'logos/xpeng.png', mitsubishi: 'logos/mitsubishi.png', toyota: 'logos/toyota.png', honda: 'logos/honda.png', perodua: 'logos/perodua.png' };  // bundled logos; a logo the user uploads wins
 const brandTag = b => !b ? '' : BRAND_LOGOS[b.toLowerCase()] ? `<img class="btag" src="${BRAND_LOGOS[b.toLowerCase()]}" alt="${esc(b)}">` : `<span class="btag t">${esc(b)}</span>`;
 const brandLogo = (brand, d) => (d && d.logo) || BRAND_LOGOS[brand.toLowerCase()] || '';
 function setDealer(brand, d) { const all = getDealers(); all[brand.toLowerCase()] = d; localStorage.setItem(DEALER_KEY, JSON.stringify(all)); }
@@ -2368,6 +2376,46 @@ const XPENG_SEEDS = XPENG_ROWS.map(([id, k, variant, nsp, rt, spec]) => {
 console.assert(XPENG_SEEDS.length === 6 && [['xpeng-g6', 159948], ['xpeng-g6-lr', 180013], ['xpeng-g6-awd', 191523], ['xpeng-x9', 281073], ['xpeng-x9-lr', 299073], ['xpeng-x9-awd', 335573]]
   .every(([id, v]) => XPENG_SEEDS.find(s => s.id === id).price === v), 'XPeng seeds');
 SEED_CARS.push(...XPENG_SEEDS);
+// ---- Mitsubishi (official Peninsular price lists, Individual Private; Xpander 15/4/2026, Xforce 8/4/2026, Triton 2025-2026) ----
+const MMB = 'https://www.mitsubishi-motors.com.my/wp-content/uploads/';
+// key: [model, brochure, price list]
+const MITSU_DOCS = {
+  xpander: ['Xpander', 'xpander-brochure.pdf', 'xpander-pricelist-pm.pdf'],
+  xforce: ['Xforce', 'xforce-brochure.pdf', 'xforce-pricelist-pm.pdf'],
+  triton: ['Triton', 'triton-brochure.pdf', 'triton-pricelist-pm.pdf'],
+  tritonsc: ['Triton Single Cab', 'triton-single-cab-at-brochure.pdf', 'triton-single-cab-at-pricelist-pm.pdf'],
+  tritonscmt: ['Triton Single Cab', 'triton-single-cab-mt-brochure.pdf', 'triton-single-cab-mt-pricelist-pm.pdf'],
+  tritonce: ['Triton', 'triton-championship-edition-brochure.pdf', 'triton-championship-edition-pricelist-pm.pdf'],
+};
+const XPD = [90, 150, 50, 0], XFC = [120, 150, 50, 0], TRI = [793.6, 300, 30, 200];  // road tax, registration, plate, inspection & handling
+// [id (= photo), docs key, variant, OTR without insurance, fees, insured value, spec]
+const MITSU_ROWS = [
+  ['xpander', 'xpander', '1.5 4AT', 99980, XPD, 99000, '1.5L MIVEC petrol · 105 PS · 141 Nm · 4AT · 7-seater MPV'],
+  ['xpander-plus', 'xpander', 'Plus 1.5 4AT', 109980, XPD, 109000, '1.5L MIVEC petrol · 105 PS · 141 Nm · 4AT · 7-seater MPV'],
+  ['xforce-urban', 'xforce', 'Urban 1.5 CVT', 109980, XFC, 109000, '1.5L MIVEC petrol · 105 PS · 141 Nm · CVT · SUV'],
+  ['xforce-ultimate', 'xforce', 'Ultimate 1.5 CVT', 119980, XFC, 119000, '1.5L MIVEC petrol · 105 PS · 141 Nm · CVT · SUV'],
+  ['triton-sc-mt', 'tritonscmt', '2.4 4x4 MT', 104980, TRI, 103000, '2.4L turbo diesel · 184 PS · 430 Nm · 6MT · 4x4 single cab'],
+  ['triton-sc-at', 'tritonsc', '2.4 4x4 AT', 107980, TRI, 106000, '2.4L turbo diesel · 184 PS · 430 Nm · 6AT · 4x4 single cab'],
+  ['triton-gl-mt', 'triton', 'GL 2.4 4x4 MT', 114980, TRI, 113000, '2.4L turbo diesel · 184 PS · 430 Nm · 6MT · 4x4 double cab'],
+  ['triton-gl-at', 'triton', 'GL 2.4 4x4 AT', 116980, TRI, 115000, '2.4L turbo diesel · 184 PS · 430 Nm · 6AT · 4x4 double cab'],
+  ['triton-premium', 'triton', 'Premium 2.4 4x4 AT', 145980, TRI, 144000, '2.4L turbo diesel · 184 PS · 430 Nm · 6AT · 4x4 double cab'],
+  ['triton-athlete', 'triton', 'Athlete 2.4 4x4 AT', 159980, TRI, 158000, '2.4L bi-turbo diesel · 204 PS · 470 Nm · 6AT · 4x4 double cab'],
+  ['triton-ce', 'tritonce', 'Athlete Championship Edition 4x4 AT', 169980, TRI, 168000, '2.4L bi-turbo diesel · 204 PS · 470 Nm · 6AT · 4x4 · Jet Black Mica only'],
+];
+const MITSU_SEEDS = MITSU_ROWS.map(([id, k, variant, otr, [rt, reg, plate, insp], ins, spec]) => {
+  const [model, br, pl] = MITSU_DOCS[k], m = n => n.toLocaleString('en-MY', { maximumFractionDigits: 2 });
+  const sp = round2(otr - rt - reg - plate - insp - 50);
+  return {
+    id: 'mitsubishi-' + id, brand: 'Mitsubishi', model, variant, photo: `photos/mitsubishi-${id}.webp`,
+    price: otr, insured: ins, roadTax: rt, reg, plate, insp,
+    brochures: [{ name: `Mitsubishi ${model} Brochure`, type: 'application/pdf', url: MMB + 'brochures/' + br }, { name: `Mitsubishi ${model} Price List`, type: 'application/pdf', url: MMB + 'pricelist/' + pl }],
+    notes: `${spec}\n\nPrivate Individual (Peninsular):\nSelling price RM${m(sp)}${insp ? ' · Inspection & handling RM' + insp : ''} · Number plate RM${plate}\nRoad tax RM${m(rt)} · Registration RM${reg} · H.P. ownership claim RM50\nOTR (excl. insurance) RM${m(otr)}\nInsured value RM${m(ins)}${k === 'xpander' || k === 'xforce' ? '\nQuartz White Pearl +RM400' : ''}`,
+  };
+});
+// selling prices as printed on the official price lists
+console.assert(MITSU_SEEDS.length === 11 && [['mitsubishi-xpander', 99640], ['mitsubishi-xforce-urban', 109610], ['mitsubishi-triton-sc-mt', 103606.4], ['mitsubishi-triton-athlete', 158606.4], ['mitsubishi-triton-ce', 168606.4]]
+  .every(([id, v]) => { const s = MITSU_SEEDS.find(x => x.id === id); return round2(s.price - s.roadTax - s.reg - s.plate - s.insp - 50) === v; }), 'Mitsubishi seeds');
+SEED_CARS.push(...MITSU_SEEDS);
 // car notes/promo are shown in English in both languages (prices.json carries the same English text)
 for (const s of SEED_CARS) { s.notes = trEN(s.notes || ''); if (s.promo) s.promo = trEN(s.promo); }
 

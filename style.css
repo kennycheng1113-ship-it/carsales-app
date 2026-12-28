@@ -149,3 +149,7 @@ h3.sec{font-size:12.5px;letter-spacing:.8px;margin-top:22px}
 .hero{border-radius:16px}
 .empty i{opacity:.8}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.card.stats{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;padding:10px 14px}
+.card.stats span{color:var(--mu);font-size:14px;margin-right:auto}
+.card.stats b{font-size:20px;color:var(--p);margin-left:8px}
+.card.stats small{font-size:13px}
